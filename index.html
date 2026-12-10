@@ -3,235 +3,356 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>Trading AI v0.2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Trading AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#e8edf7;font-family:Arial,sans-serif}
-header{padding:22px 18px;background:#111a2e;border-bottom:1px solid #263650}
-h1{margin:0;font-size:25px;letter-spacing:1px}
-.sub{color:#91a0b9;font-size:12px;margin-top:6px}
-main{max-width:650px;margin:auto;padding:16px}
-.card{background:#131e32;border:1px solid #293b59;border-radius:14px;padding:17px;margin-bottom:14px}
-h2{font-size:14px;letter-spacing:.5px;color:#b9c9e5;margin:0 0 15px}
-label{display:block;color:#9eacc3;font-size:12px;margin:12px 0 6px}
-select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #344663;background:#0d1729;color:#fff;font-size:14px}
-button{background:#2563eb;border:0;font-weight:bold;margin-top:10px}
-button.secondary{background:#263650}
-button:disabled{opacity:.4}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.status{display:flex;align-items:center;gap:9px;font-size:13px}
-.dot{width:9px;height:9px;background:#f59e0b;border-radius:50%}
-.muted{color:#93a3bd;font-size:12px;line-height:1.6}
-.warning{color:#fbbf24;font-size:12px;line-height:1.5}
-.tag{display:inline-block;padding:6px 10px;border-radius:20px;background:#293b59;color:#c5d5ef;font-size:11px}
-.tag.warn{background:#493719;color:#ffdc91}
-.tag.good{background:#153d35;color:#8ce4c5}
-.signal{text-align:center;padding:20px 8px}
-.direction{font-size:29px;font-weight:bold;margin:13px 0}
-.conditions{font-size:13px;line-height:2;color:#bdc9dc}
-.condition{display:flex;justify-content:space-between;border-bottom:1px solid #293b59;padding:7px 0;gap:8px}
-.steps{display:grid;gap:9px}
-.step{padding:11px;background:#0d1729;border:1px solid #293b59;border-radius:9px;font-size:13px;color:#91a0b9}
-.step.active{border-color:#e7a83b;color:#ffdc91}
-.step.done{border-color:#268b70;color:#8ce4c5}
-.history{font-size:12px;line-height:1.8;color:#bdc9dc}
-footer{text-align:center;color:#71819d;font-size:11px;padding:20px}
+body{margin:0;background:#101827;color:#edf2f7;font-family:Arial,sans-serif}
+header{padding:20px;background:#172337;border-bottom:1px solid #29384d}
+h1{margin:0;font-size:25px}
+header p{color:#9eafc5;margin:7px 0 0;font-size:13px}
+main{max-width:760px;margin:auto;padding:15px}
+.card{background:#19263a;border:1px solid #30415a;border-radius:13px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 14px}
+label{display:block;color:#aabbd0;font-size:13px;margin:12px 0 6px}
+select,input,button{width:100%;padding:12px;border-radius:9px;border:1px solid #40516a;background:#101b2c;color:white;font-size:15px}
+button{background:#2563eb;border:0;font-weight:bold;margin-top:12px;cursor:pointer}
+button:disabled{opacity:.5}
+.row{display:flex;gap:12px;align-items:center}
+.row>*{flex:1;min-width:0}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:#aabbd0}
+.dot{width:9px;height:9px;border-radius:50%;background:#e5a52b}
+.dot.good{background:#31c48d}
+.dot.bad{background:#ef6464}
+.price{font-size:32px;font-weight:bold;margin:8px 0}
+.muted{color:#9eafc5;font-size:12px}
+.value{font-size:19px;font-weight:bold;margin-top:5px}
+.goodText{color:#36d399}
+.badText{color:#ff7777}
+.warning{color:#f5bd54}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:right;padding:9px 5px;border-bottom:1px solid #30415a}
+th:first-child,td:first-child{text-align:left}
+th{color:#9eafc5;font-weight:normal}
+.tag{display:inline-block;padding:5px 8px;border-radius:6px;background:#263a54;font-size:12px}
+.footer{text-align:center;color:#71839b;font-size:11px;padding:10px}
 </style>
 </head>
 <body>
 <header>
-<h1>TRADING AI</h1>
-<div class="sub">OTC MARKET ANALYSIS • MANUAL ASSISTANT</div>
+<h1>Trading AI</h1>
+<p>Analytický systém pro Pocket Option OTC</p>
 </header>
+
 <main>
-
 <div class="card">
-<h2>DATOVÉ PŘIPOJENÍ</h2>
-<div class="status"><span class="dot"></span>
-<span>DEMO – bez živých dat</span></div>
-<p class="muted">OTCFeed není zatím připojen. Analytické moduly čekají na skutečná tržní data.</p>
+<h2>Datové připojení</h2>
+<div class="status">
+<span id="dot" class="dot"></span>
+<span id="connection">Připojování...</span>
+</div>
+<p class="muted" id="updated">Zatím bez dat</p>
 </div>
 
 <div class="card">
-<h2>NASTAVENÍ ANALÝZY</h2>
-<div class="grid">
+<h2>Výběr instrumentu</h2>
+<label>Instrument Pocket Option</label>
+<select id="symbol">
+<option value="po.EURUSD_otc">EUR/USD (OTC)</option>
+</select>
+
+<div class="row">
 <div>
-<label>Měnový pár</label>
-<select id="pair">
-<option>EUR/USD OTC</option>
-<option>GBP/USD OTC</option>
-<option>USD/JPY OTC</option>
-<option>AUD/USD OTC</option>
-<option>USD/CAD OTC</option>
-<option>EUR/JPY OTC</option>
-</select>
+<label>Minimální výplata (%)</label>
+<input id="minPayout" type="number" min="0" max="100" value="70">
 </div>
 <div>
-<label>Expirace</label>
-<select id="expiry">
-<option>1 minuta</option>
-<option>5 minut</option>
-<option>15 minut</option>
-<option>30 minut</option>
+<label>Časový rámec</label>
+<select id="timeframe">
+<option value="1m">1 minuta</option>
+<option value="5m">5 minut</option>
+<option value="15m">15 minut</option>
 </select>
 </div>
 </div>
-<label>Režim analýzy</label>
-<select id="mode">
-<option>Oba režimy</option>
-<option>Okamžitý signál</option>
-<option>Sledovat příležitost</option>
-</select>
-<button onclick="startAnalysis()">ZAHÁJIT ANALÝZU</button>
+<button id="refresh">Obnovit data</button>
 </div>
 
 <div class="card">
-<h2>PŘÍPRAVA SIGNÁLU</h2>
-<div style="margin-bottom:13px">
-<span class="tag warn" id="prepTag">ČEKÁ NA SPUŠTĚNÍ</span>
+<h2>Aktuální tržní data</h2>
+<div class="muted">Poslední známá cena</div>
+<div class="price" id="price">---</div>
+<div class="row">
+<div>
+<div class="muted">Výplata</div>
+<div class="value" id="payout">---</div>
 </div>
-<div class="signal">
-<div class="muted">Předběžný směr</div>
-<div class="direction" id="prepDirection">—</div>
-<div class="muted" id="prepDescription">Zatím není připravena žádná příležitost.</div>
+<div>
+<div class="muted">Stav instrumentu</div>
+<div class="value" id="marketState">---</div>
 </div>
-<div class="conditions">
-<div class="condition"><span>Trend</span><span id="trend">Čeká</span></div>
-<div class="condition"><span>Price Action</span><span id="price">Čeká</span></div>
-<div class="condition"><span>RSI / MACD</span><span id="indicators">Čeká</span></div>
-<div class="condition"><span>Support / Resistance</span><span id="levels">Čeká</span></div>
-<div class="condition"><span>Více časových rámců</span><span id="timeframes">Čeká</span></div>
 </div>
-<p class="warning" id="prepWarning">Příprava zatím není aktivní. Žádná skutečná tržní data nejsou k dispozici.</p>
-<button onclick="simulateConfirmation()" class="secondary" id="confirmButton" disabled>SIMULOVAT POTVRZENÍ (DEMO)</button>
-<button onclick="cancelSignal()" class="secondary" id="cancelButton" disabled>ZRUŠIT PŘÍLEŽITOST</button>
-</div>
-
-<div class="card signal">
-<h2>FINÁLNÍ SIGNÁL</h2>
-<span class="tag" id="finalTag">NEAKTIVNÍ</span>
-<div class="direction" id="finalDirection">WAIT</div>
-<div class="muted" id="finalDescription">Čekáme na zahájení analýzy.</div>
+<p id="payoutMessage" class="muted">Čekám na data...</p>
 </div>
 
 <div class="card">
-<h2>PRŮBĚH SIGNÁLU</h2>
-<div class="steps">
-<div class="step" id="step1">1. Příprava signálu</div>
-<div class="step" id="step2">2. Čekání na potvrzení</div>
-<div class="step" id="step3">3. Finální CALL / PUT nebo ZRUŠENO</div>
+<h2>Poslední svíčky</h2>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th>
+</tr>
+</thead>
+<tbody id="candles">
+<tr><td colspan="6" style="text-align:center">Čekám na data...</td></tr>
+</tbody>
+</table>
 </div>
 </div>
 
 <div class="card">
-<h2>ANALYTICKÉ MODULY</h2>
-<div class="conditions">
-<div class="condition">Support / Resistance</div>
-<div class="condition">Price Action</div>
-<div class="condition">Candlestick patterns</div>
-<div class="condition">EMA 9 / 20 / 50 / 200</div>
-<div class="condition">RSI / MACD</div>
-<div class="condition">Bollinger Bands / ATR</div>
-<div class="condition">Multi-timeframe analýza</div>
-<div class="condition">Elliottovy vlny – doplňkově</div>
+<h2>Analytický stav</h2>
+<div class="status">
+<span class="tag" id="analysisState">Čekám na data</span>
 </div>
+<p class="muted" id="analysisMessage">
+Analýza zatím není aktivní. Nejprve ověřujeme kvalitu a aktuálnost dat.
+</p>
 </div>
 
-<div class="card">
-<h2>HISTORIE</h2>
-<div class="history" id="history">Zatím bez záznamů.</div>
-</div>
-
-<div class="warning">
-DEMONSTRAČNÍ VERZE 0.2. Výsledky nejsou založeny na živých datech. Simulované potvrzení CALL/PUT není obchodní doporučení. Nepoužívej tuto verzi pro skutečné obchody.
+<div class="footer">
+Trading AI 0.3 · Pouze analytický nástroj · Bez automatického obchodování
 </div>
 </main>
-<footer>TRADING AI • DEVELOPMENT VERSION 0.2</footer>
 
 <script>
-let active=false;
-let historyItems=[];
+const API = "https://trading-ai-api.daniel-kalan.workers.dev";
 
-function startAnalysis(){
- active=true;
- const mode=document.getElementById("mode").value;
- document.getElementById("prepTag").textContent="PŘÍPRAVA";
- document.getElementById("prepTag").className="tag warn";
- document.getElementById("prepDirection").textContent="WAIT";
- document.getElementById("prepDescription").textContent="Příležitost se připravuje. Směr zatím není potvrzen.";
- document.getElementById("prepWarning").textContent="Demo režim: analytické podmínky nejsou vyhodnoceny ze skutečných dat.";
- ["trend","price","indicators","levels","timeframes"].forEach(id=>{
- document.getElementById(id).textContent="Bez dat";
- });
- document.getElementById("finalTag").textContent="PŘÍPRAVA";
- document.getElementById("finalDirection").textContent="WAIT";
- document.getElementById("finalDescription").textContent="Finální signál zatím nevznikl.";
- document.getElementById("confirmButton").disabled=false;
- document.getElementById("cancelButton").disabled=false;
- setSteps(1);
- if(mode==="Okamžitý signál"){
- document.getElementById("prepDescription").textContent="Okamžitý režim vyžaduje živá data. V této ukázce zůstává výsledek WAIT.";
- }
- if(mode==="Sledovat příležitost"){
- document.getElementById("prepDescription").textContent="Režim sledování: příležitost čeká na potvrzení.";
- }
- if(mode==="Oba režimy"){
- document.getElementById("prepDescription").textContent="Příprava i sledování příležitosti jsou aktivní.";
- }
- addHistory("Spuštěna příprava – DEMO");
+const $ = id => document.getElementById(id);
+
+let refreshTimer = null;
+let lastSuccessfulUpdate = 0;
+let loading = false;
+
+function setConnection(state, message) {
+  $("dot").className = "dot " + state;
+  $("connection").textContent = message;
 }
 
-function simulateConfirmation(){
- if(!active)return;
- const direction=Math.random()<0.5?"CALL":"PUT";
- document.getElementById("prepTag").textContent="DEMO POTVRZENÍ";
- document.getElementById("prepTag").className="tag good";
- document.getElementById("prepDirection").textContent=direction;
- document.getElementById("prepDescription").textContent="Ukázkový směr vytvořený náhodně. Nejde o analýzu trhu.";
- document.getElementById("prepWarning").textContent="Pozor: toto potvrzení je pouze simulace. Žádné tržní podmínky nebyly ověřeny.";
- document.getElementById("finalTag").textContent="SIMULACE – DEMO";
- document.getElementById("finalDirection").textContent=direction;
- document.getElementById("finalDescription").textContent="Fiktivní potvrzení pro test ovládání aplikace. Není určeno k obchodování.";
- document.getElementById("confirmButton").disabled=true;
- document.getElementById("cancelButton").disabled=true;
- active=false;
- setSteps(3);
- addHistory("Simulované "+direction+" – DEMO");
+function formatPrice(value) {
+  return Number(value).toFixed(5);
 }
 
-function cancelSignal(){
- if(!active)return;
- active=false;
- document.getElementById("prepTag").textContent="ZRUŠENO";
- document.getElementById("prepTag").className="tag";
- document.getElementById("prepDirection").textContent="—";
- document.getElementById("prepDescription").textContent="Příležitost byla zrušena.";
- document.getElementById("prepWarning").textContent="Příprava ukončena.";
- document.getElementById("finalTag").textContent="ZRUŠENO";
- document.getElementById("finalDirection").textContent="WAIT";
- document.getElementById("finalDescription").textContent="Žádný finální signál nevznikl.";
- document.getElementById("confirmButton").disabled=true;
- document.getElementById("cancelButton").disabled=true;
- setSteps(3);
- addHistory("Příležitost zrušena");
+function formatTime(timestamp) {
+  return new Date(timestamp * 1000).toLocaleTimeString("cs-CZ");
 }
 
-function setSteps(activeStep){
- for(let i=1;i<=3;i++){
- const el=document.getElementById("step"+i);
- el.className="step"+(i<activeStep?" done":i===activeStep?" active":"");
- }
+function showError(message) {
+  setConnection("bad", "Chyba připojení");
+  $("analysisState").textContent = "Data nedostupná";
+  $("analysisMessage").textContent = message;
 }
 
-function addHistory(message){
- const pair=document.getElementById("pair").value;
- const expiry=document.getElementById("expiry").value;
- historyItems.unshift(new Date().toLocaleTimeString("cs-CZ")+" • "+pair+" • "+expiry+" • "+message);
- historyItems=historyItems.slice(0,8);
- document.getElementById("history").innerHTML=historyItems.map(x=>"<div>"+x+"</div>").join("");
+async function loadSymbols() {
+  try {
+    const response = await fetch(API + "/api/symbols");
+    if (!response.ok) throw new Error("Seznam instrumentů není dostupný.");
+
+    const data = await response.json();
+    if (!data.ok || !Array.isArray(data.symbols)) {
+      throw new Error("Neplatná odpověď seznamu instrumentů.");
+    }
+
+    const available = data.symbols.filter(item =>
+      item.broker === "pocketoption" &&
+      typeof item.symbol === "string" &&
+      item.symbol.startsWith("po.")
+    );
+
+    const select = $("symbol");
+    select.innerHTML = "";
+
+    available.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.symbol;
+      option.textContent = item.name || item.symbol;
+      select.appendChild(option);
+    });
+
+    const preferred = available.find(item =>
+      item.symbol === "po.EURUSD_otc"
+    );
+
+    if (preferred) select.value = preferred.symbol;
+
+    if (!available.length) {
+      select.innerHTML = '<option value="po.EURUSD_otc">EUR/USD (OTC)</option>';
+    }
+  } catch (error) {
+    console.error(error);
+    $("connection").textContent = "Seznam instrumentů se nepodařilo načíst";
+  }
 }
+
+async function loadCandles() {
+  if (loading) return;
+  loading = true;
+  $("refresh").disabled = true;
+
+  const symbol = $("symbol").value;
+  const tf = $("timeframe").value;
+
+  try {
+    setConnection("", "Načítám tržní data...");
+
+    const url = API + "/api/candles?symbol=" +
+      encodeURIComponent(symbol) +
+      "&tf=" + encodeURIComponent(tf) +
+      "&limit=30";
+
+    const response = await fetch(url, {cache:"no-store"});
+    if (!response.ok) {
+      throw new Error("Server odpověděl chybou " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.ok || !Array.isArray(data.candles) || !data.candles.length) {
+      throw new Error("Zdroj nevrátil žádné svíčky.");
+    }
+
+    if (data.broker !== "pocketoption") {
+      throw new Error("Data nepocházejí z Pocket Option.");
+    }
+
+    if (data.symbol !== symbol) {
+      throw new Error("Nesouhlasí symbol instrumentu.");
+    }
+
+    const candles = data.candles;
+    const latest = candles[candles.length - 1];
+    const now = Date.now() / 1000;
+    const age = now - latest.time;
+
+    if (!Number.isFinite(latest.close) || !Number.isFinite(latest.time)) {
+      throw new Error("Data poslední svíčky nejsou platná.");
+    }
+
+    lastSuccessfulUpdate = Date.now();
+
+    $("price").textContent = formatPrice(latest.close);
+    $("updated").textContent =
+      "Poslední aktualizace: " + new Date().toLocaleTimeString("cs-CZ") +
+      " · Svíčka: " + formatTime(latest.time);
+
+    const payout = data.payout && Number(data.payout.value);
+    const payoutActive = data.payout && data.payout.active === true;
+    const minimum = Number($("minPayout").value);
+
+    $("payout").textContent = Number.isFinite(payout) ? payout + " %" : "---";
+
+    let payoutOK = Number.isFinite(payout) &&
+      payout >= minimum &&
+      payoutActive;
+
+    if (payoutOK) {
+      $("payout").className = "value goodText";
+      $("payoutMessage").textContent = "Výplata splňuje nastavený limit.";
+      $("marketState").textContent = "Vhodná výplata";
+      $("marketState").className = "value goodText";
+    } else {
+      $("payout").className = "value badText";
+      $("payoutMessage").textContent =
+        !payoutActive ? "Instrument není aktuálně aktivní." :
+        !Number.isFinite(payout) ? "Výplatu se nepodařilo ověřit." :
+        "Výplata je pod minimálním limitem " + minimum + " %. Instrument přeskočen.";
+      $("marketState").textContent = "Přeskočit";
+      $("marketState").className = "value badText";
+    }
+
+    const ageLimit = tf === "1m" ? 120 : tf === "5m" ? 360 : 960;
+    const fresh = age >= -5 && age <= ageLimit;
+
+    if (!fresh) {
+      setConnection("bad", "Data jsou zastaralá nebo mají chybný čas");
+    } else {
+      setConnection("good", "Připojeno · Pocket Option");
+    }
+
+    if (data.payout && data.payout.at) {
+      const payoutAge = now - data.payout.at;
+      if (payoutAge > 180) {
+        $("payoutMessage").textContent += " Pozor: údaj o výplatě je starší než 3 minuty.";
+        payoutOK = false;
+      }
+    }
+
+    $("candles").innerHTML = "";
+
+    candles.slice(-10).reverse().forEach(candle => {
+      const row = document.createElement("tr");
+
+      const values = [
+        formatTime(candle.time),
+        formatPrice(candle.open),
+        formatPrice(candle.high),
+        formatPrice(candle.low),
+        formatPrice(candle.close)
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      const status = document.createElement("td");
+      status.textContent = candle.complete ? "Hotová" : "Tvoří se";
+      status.className = candle.complete ? "goodText" : "warning";
+      row.appendChild(status);
+
+      $("candles").appendChild(row);
+    });
+
+    if (fresh && payoutOK) {
+      $("analysisState").textContent = "Data připravena";
+      $("analysisMessage").textContent =
+        "Výplata a aktuálnost dat splňují základní filtry. Samotný obchodní signál zatím nevydáváme.";
+    } else if (!payoutOK) {
+      $("analysisState").textContent = "Instrument přeskočen";
+      $("analysisMessage").textContent =
+        "Výplata nesplňuje podmínky. Analýza obchodní příležitosti se neprovede.";
+    } else {
+      $("analysisState").textContent = "Čekání na aktuální data";
+      $("analysisMessage").textContent =
+        "Poslední svíčka je příliš stará nebo má chybný čas. Signál se nevydává.";
+    }
+
+  } catch (error) {
+    console.error(error);
+    showError(error.message);
+  } finally {
+    loading = false;
+    $("refresh").disabled = false;
+  }
+}
+
+$("refresh").addEventListener("click", loadCandles);
+$("symbol").addEventListener("change", loadCandles);
+$("timeframe").addEventListener("change", loadCandles);
+$("minPayout").addEventListener("change", loadCandles);
+
+async function start() {
+  await loadSymbols();
+  await loadCandles();
+
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(loadCandles, 5000);
+}
+
+start();
 </script>
 </body>
 </html>
