@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -13,6 +12,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-seri
 main{max-width:760px;margin:auto;padding:16px}
 h1{font-size:23px;margin:4px 0}
 h2{font-size:16px;margin:0 0 13px}
+h3{font-size:14px;margin:18px 0 8px}
 p{margin:6px 0;color:var(--muted);line-height:1.5}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
 .header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
@@ -49,12 +49,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </head>
 <body>
 <main>
-
 <div class="header">
-  <div>
-    <h1>Trading AI</h1>
-    <div class="small">Analytický nástroj · Pocket Option OTC</div>
-  </div>
+  <div><h1>Trading AI</h1><div class="small">Analytický nástroj · Pocket Option OTC</div></div>
   <span class="pill">TESTOVACÍ VERZE</span>
 </div>
 
@@ -71,43 +67,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <p id="searchInfo">Načítám seznam instrumentů...</p>
   <label for="symbol">Instrument Pocket Option OTC</label>
   <select id="symbol"></select>
-
   <div class="grid">
-    <div>
-      <label for="expiry">Expirace obchodu</label>
-      <select id="expiry">
-        <option value="1">1 minuta</option>
-        <option value="5">5 minut</option>
-        <option value="15">15 minut</option>
-        <option value="30">30 minut</option>
-      </select>
-    </div>
-    <div>
-      <label for="minPayout">Minimální výplata (%)</label>
-      <input id="minPayout" type="number" min="0" max="100" value="70">
-    </div>
+    <div><label for="expiry">Expirace obchodu</label><select id="expiry"><option value="1">1 minuta</option><option value="5">5 minut</option><option value="15">15 minut</option><option value="30">30 minut</option></select></div>
+    <div><label for="minPayout">Minimální výplata (%)</label><input id="minPayout" type="number" min="0" max="100" value="70"></div>
   </div>
-
   <label for="mode">Režim analýzy</label>
-  <select id="mode">
-    <option value="both">Oba režimy</option>
-    <option value="instant">Okamžitý signál</option>
-    <option value="watch">Sledovat příležitost</option>
-  </select>
+  <select id="mode"><option value="both">Oba režimy</option><option value="instant">Okamžitý signál</option><option value="watch">Sledovat příležitost</option></select>
   <button id="startBtn">Zahájit analýzu</button>
 </section>
 
 <section class="card">
   <h2>Aktuální tržní data</h2>
   <div class="grid">
-    <div class="metric">
-      <span class="small">Poslední známá cena</span>
-      <strong id="price">—</strong>
-    </div>
-    <div class="metric">
-      <span class="small">Výplata</span>
-      <strong id="payout">—</strong>
-    </div>
+    <div class="metric"><span class="small">Poslední známá cena</span><strong id="price">—</strong></div>
+    <div class="metric"><span class="small">Výplata</span><strong id="payout">—</strong></div>
   </div>
   <div class="row"><span>Aktivita trhu</span><strong id="activity">—</strong></div>
   <div id="payoutInfo" class="small">Čekám na data.</div>
@@ -117,11 +90,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <h2>Příprava signálu</h2>
   <div id="signalStatus" class="warning"><strong>NEAKTIVNÍ</strong></div>
   <p id="signalText">Po zahájení začneme sledovat vybraný instrument a kontrolovat kvalitu dat.</p>
-  <div class="steps">
-    <div class="step active" id="step1">1<br>Příprava</div>
-    <div class="step" id="step2">2<br>Potvrzení</div>
-    <div class="step" id="step3">3<br>Výsledek</div>
-  </div>
+  <div class="steps"><div class="step active" id="step1">1<br>Příprava</div><div class="step" id="step2">2<br>Potvrzení</div><div class="step" id="step3">3<br>Výsledek</div></div>
   <p id="signalWarning">Sledujeme aktuálnost dat, výplatu, úplnost svíček a časové mezery.</p>
   <button class="secondary" id="cancelBtn">Zrušit sledování</button>
 </section>
@@ -139,109 +108,76 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 <section class="card">
   <h2>Technická analýza · EMA</h2>
   <p>Exponenciální klouzavé průměry. Výpočty používají pouze dokončené svíčky.</p>
-
   <h3>Časový rámec 1 minuta</h3>
   <div class="row"><span>EMA 9</span><strong id="ema9">Čekám</strong></div>
   <div class="row"><span>EMA 20</span><strong id="ema20">Čekám</strong></div>
   <div class="row"><span>EMA 50</span><strong id="ema50">Čekám</strong></div>
   <div class="row"><span>EMA 200</span><strong id="ema200">Čekám</strong></div>
   <div class="row"><span>Trend 1m</span><strong id="trend1">Čekám</strong></div>
-
-  <h3 style="margin-top:18px">Časový rámec 5 minut</h3>
+  <h3>Časový rámec 5 minut</h3>
   <div class="row"><span>EMA 20</span><strong id="ema5_20">Čekám</strong></div>
   <div class="row"><span>EMA 50</span><strong id="ema5_50">Čekám</strong></div>
   <div class="row"><span>Trend 5m</span><strong id="trend5">Čekám</strong></div>
-
-  <h3 style="margin-top:18px">Časový rámec 15 minut</h3>
+  <h3>Časový rámec 15 minut</h3>
   <div class="row"><span>EMA 20</span><strong id="ema15_20">Čekám</strong></div>
   <div class="row"><span>EMA 50</span><strong id="ema15_50">Čekám</strong></div>
   <div class="row"><span>Trend 15m</span><strong id="trend15">Čekám</strong></div>
-
   <p id="emaInfo" style="margin-top:14px">Čekám na dostatek dat pro výpočet.</p>
 </section>
 
 <section class="card">
+  <h2>RSI a MACD · Momentum</h2>
+  <p>RSI 14 měří sílu pohybu. MACD 12/26/9 porovnává klouzavé průměry. Výpočty používají pouze dokončené svíčky.</p>
+  <h3>Časový rámec 1 minuta</h3>
+  <div class="row"><span>RSI 14</span><strong id="rsi1">Čekám</strong></div>
+  <div class="row"><span>MACD</span><strong id="macd1">Čekám</strong></div>
+  <div class="row"><span>Signální linie</span><strong id="macdSignal1">Čekám</strong></div>
+  <div class="row"><span>Momentum</span><strong id="momentum1">Čekám</strong></div>
+  <h3>Časový rámec 5 minut</h3>
+  <div class="row"><span>RSI 14</span><strong id="rsi5">Čekám</strong></div>
+  <div class="row"><span>MACD</span><strong id="macd5">Čekám</strong></div>
+  <div class="row"><span>Signální linie</span><strong id="macdSignal5">Čekám</strong></div>
+  <div class="row"><span>Momentum</span><strong id="momentum5">Čekám</strong></div>
+  <h3>Časový rámec 15 minut</h3>
+  <div class="row"><span>RSI 14</span><strong id="rsi15">Čekám</strong></div>
+  <div class="row"><span>MACD</span><strong id="macd15">Čekám</strong></div>
+  <div class="row"><span>Signální linie</span><strong id="macdSignal15">Čekám</strong></div>
+  <div class="row"><span>Momentum</span><strong id="momentum15">Čekám</strong></div>
+  <p id="momentumInfo" style="margin-top:14px">Čekám na dostatek dat pro výpočet.</p>
+</section>
+
+<section class="card">
   <h2>Posledních 10 svíček · 1 minuta</h2>
-  <div class="tablewrap">
-    <table>
-      <thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead>
-      <tbody id="latestCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody>
-    </table>
-  </div>
-  <details>
-    <summary>Historie 1minutových svíček · až 250</summary>
-    <p id="historyInfo">Historie se načítá...</p>
-    <div class="history-scroll tablewrap">
-      <table>
-        <thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead>
-        <tbody id="historyCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody>
-      </table>
-    </div>
-  </details>
+  <div class="tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="latestCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div>
+  <details><summary>Historie 1minutových svíček · až 250</summary><p id="historyInfo">Historie se načítá...</p><div class="history-scroll tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="historyCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div></details>
 </section>
 
 <section class="card">
   <h2>Vyšší časové rámce</h2>
   <p>Slouží pro určení širšího kontextu trhu.</p>
-  <details>
-    <summary>Historie 5minutových svíček</summary>
-    <p id="history5Info">Čekám na data...</p>
-    <div class="history-scroll tablewrap">
-      <table>
-        <thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead>
-        <tbody id="history5"><tr><td colspan="6">Čekám na data...</td></tr></tbody>
-      </table>
-    </div>
-  </details>
-  <details>
-    <summary>Historie 15minutových svíček</summary>
-    <p id="history15Info">Čekám na data...</p>
-    <div class="history-scroll tablewrap">
-      <table>
-        <thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead>
-        <tbody id="history15"><tr><td colspan="6">Čekám na data...</td></tr></tbody>
-      </table>
-    </div>
-  </details>
+  <details><summary>Historie 5minutových svíček</summary><p id="history5Info">Čekám na data...</p><div class="history-scroll tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="history5"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div></details>
+  <details><summary>Historie 15minutových svíček</summary><p id="history15Info">Čekám na data...</p><div class="history-scroll tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="history15"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div></details>
 </section>
 
-<section class="card">
-  <h2>Historie signálů</h2>
-  <div id="signalHistory" class="small">Zatím nebyl vytvořen žádný signál.</div>
-</section>
-
-<footer>Trading AI · EMA verze · Bez automatického obchodování</footer>
+<section class="card"><h2>Historie signálů</h2><div id="signalHistory" class="small">Zatím nebyl vytvořen žádný signál.</div></section>
+<footer>Trading AI · EMA + RSI + MACD · Bez automatického obchodování</footer>
 </main>
 
 <script>
 const API = "https://trading-ai-api.daniel-kalan.workers.dev";
 const $ = id => document.getElementById(id);
-
-let symbols = [];
-let selectedSymbol = "";
-let candles1 = [];
-let candles5 = [];
-let candles15 = [];
-let monitoring = false;
-let last5Load = 0;
-let last15Load = 0;
-let busy = false;
-let signalLog = [];
+let symbols = [], selectedSymbol = "";
+let candles1 = [], candles5 = [], candles15 = [];
+let monitoring = false, last5Load = 0, last15Load = 0, busy = false, signalLog = [];
 
 function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function timeText(seconds) {
-  return new Date(seconds * 1000).toLocaleTimeString("cs-CZ");
+function timeText(seconds) { return new Date(seconds * 1000).toLocaleTimeString("cs-CZ"); }
+function formatPrice(value) { return Number(value).toFixed(5); }
+function getCompleteCloses(list) {
+  return (list || []).filter(c => c.complete === true).map(c => Number(c.close)).filter(Number.isFinite);
 }
-
-function formatPrice(value) {
-  return Number(value).toFixed(5);
-}
-
 async function getJSON(path) {
   const response = await fetch(API + path, {cache:"no-store"});
   if (!response.ok) throw new Error("HTTP " + response.status);
@@ -249,14 +185,10 @@ async function getJSON(path) {
   if (data.ok === false) throw new Error(data.error || "Chyba dat");
   return data;
 }
-
 async function loadSymbols() {
   try {
     const data = await getJSON("/api/symbols");
-    symbols = (data.symbols || []).filter(s =>
-      s.broker === "pocketoption" &&
-      String(s.symbol || "").startsWith("po.")
-    );
+    symbols = (data.symbols || []).filter(s => s.broker === "pocketoption" && String(s.symbol || "").startsWith("po."));
     renderSymbols();
     $("connection").textContent = "Připojeno · Pocket Option OTC";
     $("connection").className = "status";
@@ -270,150 +202,165 @@ async function loadSymbols() {
     $("connection").className = "danger";
   }
 }
-
 function renderSymbols() {
   const query = $("search").value.trim().toLowerCase();
-  const filtered = symbols.filter(s =>
-    (s.name || s.symbol).toLowerCase().includes(query) ||
-    s.symbol.toLowerCase().includes(query)
-  );
-  $("searchInfo").textContent =
-    "Nalezeno " + filtered.length + " z " + symbols.length + " OTC instrumentů.";
-  $("symbol").innerHTML = filtered.map(s =>
-    `<option value="${safeText(s.symbol)}">${safeText(s.name || s.symbol)}</option>`
-  ).join("");
-  if (filtered.some(s => s.symbol === selectedSymbol)) {
-    $("symbol").value = selectedSymbol;
-  } else if (filtered.length) {
-    $("symbol").value = filtered[0].symbol;
-  }
+  const filtered = symbols.filter(s => (s.name || s.symbol).toLowerCase().includes(query) || s.symbol.toLowerCase().includes(query));
+  $("searchInfo").textContent = "Nalezeno " + filtered.length + " z " + symbols.length + " OTC instrumentů.";
+  $("symbol").innerHTML = filtered.map(s => `<option value="${safeText(s.symbol)}">${safeText(s.name || s.symbol)}</option>`).join("");
+  if (filtered.some(s => s.symbol === selectedSymbol)) $("symbol").value = selectedSymbol;
+  else if (filtered.length) $("symbol").value = filtered[0].symbol;
 }
-
 function normalizeCandles(list) {
-  return (list || []).filter(c =>
-    Number.isFinite(Number(c.time)) &&
-    Number.isFinite(Number(c.open)) &&
-    Number.isFinite(Number(c.high)) &&
-    Number.isFinite(Number(c.low)) &&
-    Number.isFinite(Number(c.close))
-  ).sort((a,b) => Number(a.time) - Number(b.time));
+  return (list || []).filter(c => Number.isFinite(Number(c.time)) && Number.isFinite(Number(c.open)) && Number.isFinite(Number(c.high)) && Number.isFinite(Number(c.low)) && Number.isFinite(Number(c.close))).sort((a,b) => Number(a.time) - Number(b.time));
 }
-
 function checkGaps(list, interval) {
   const complete = list.filter(c => c.complete === true);
   let gaps = 0;
   for (let i=1;i<complete.length;i++) {
     const difference = Number(complete[i].time) - Number(complete[i-1].time);
-    if (difference > interval) {
-      gaps += Math.max(1, Math.round(difference / interval) - 1);
-    }
+    if (difference > interval) gaps += Math.max(1, Math.round(difference / interval) - 1);
   }
   return {complete:complete.length,gaps};
 }
-
-// EMA výpočet: začíná jednoduchým průměrem prvního období.
-function calculateEMA(list, period) {
-  const values = list
-    .filter(c => c.complete === true)
-    .map(c => Number(c.close))
-    .filter(Number.isFinite);
-
-  if (values.length < period) return null;
-
-  const first = values.slice(0, period);
-  let ema = first.reduce((sum, value) => sum + value, 0) / period;
+function calculateEMAValues(values, period) {
+  if (!Array.isArray(values) || values.length < period) return [];
+  let ema = values.slice(0,period).reduce((sum,v) => sum + v,0) / period;
   const multiplier = 2 / (period + 1);
-
+  const result = Array(period - 1).fill(null);
+  result.push(ema);
   for (let i=period;i<values.length;i++) {
     ema = (values[i] - ema) * multiplier + ema;
+    result.push(ema);
   }
-  return ema;
+  return result;
 }
-
+function calculateEMA(list, period) {
+  const values = getCompleteCloses(list);
+  if (values.length < period) return null;
+  const series = calculateEMAValues(values,period);
+  return series[series.length-1];
+}
 function trendAnalysis(list) {
   const complete = list.filter(c => c.complete === true);
-  if (complete.length < 50) {
-    return {text:"Nedostatek dat",className:"warning"};
-  }
-
-  const ema20 = calculateEMA(complete,20);
-  const ema50 = calculateEMA(complete,50);
+  if (complete.length < 50) return {text:"Nedostatek dat",className:"warning"};
+  const ema20 = calculateEMA(complete,20), ema50 = calculateEMA(complete,50);
   const close = Number(complete[complete.length-1].close);
-
-  if (ema20 === null || ema50 === null) {
-    return {text:"Nedostatek dat",className:"warning"};
-  }
-
-  if (close > ema20 && ema20 > ema50) {
-    return {text:"Rostoucí",className:"good"};
-  }
-  if (close < ema20 && ema20 < ema50) {
-    return {text:"Klesající",className:"bad"};
-  }
+  if (ema20 === null || ema50 === null) return {text:"Nedostatek dat",className:"warning"};
+  if (close > ema20 && ema20 > ema50) return {text:"Rostoucí",className:"good"};
+  if (close < ema20 && ema20 < ema50) return {text:"Klesající",className:"bad"};
   return {text:"Neutrální / smíšený",className:"warning"};
 }
+function showEMA(id,value) {
+  const el = $(id);
+  if (value === null || !Number.isFinite(value)) { el.textContent = "Nedostatek dat"; el.className = "warning"; }
+  else { el.textContent = formatPrice(value); el.className = ""; }
+}
+function showTrend(id,result) { $(id).textContent = result.text; $(id).className = result.className; }
 
-function showEMA(id, value) {
-  const element = $(id);
-  if (value === null || !Number.isFinite(value)) {
-    element.textContent = "Nedostatek dat";
-    element.className = "warning";
-  } else {
-    element.textContent = formatPrice(value);
-    element.className = "";
+function calculateRSI(list, period=14) {
+  const values = getCompleteCloses(list);
+  if (values.length < period + 1) return null;
+  let gains = 0, losses = 0;
+  for (let i=1;i<=period;i++) {
+    const change = values[i] - values[i-1];
+    if (change > 0) gains += change;
+    else losses -= change;
   }
+  let avgGain = gains / period, avgLoss = losses / period;
+  for (let i=period+1;i<values.length;i++) {
+    const change = values[i] - values[i-1];
+    const gain = Math.max(change,0), loss = Math.max(-change,0);
+    avgGain = ((avgGain * (period-1)) + gain) / period;
+    avgLoss = ((avgLoss * (period-1)) + loss) / period;
+  }
+  if (avgLoss === 0 && avgGain === 0) return 50;
+  if (avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
 }
-
-function showTrend(id, result) {
-  $(id).textContent = result.text;
-  $(id).className = result.className;
+function calculateMACD(list) {
+  const values = getCompleteCloses(list);
+  if (values.length < 35) return null;
+  const fast = calculateEMAValues(values,12);
+  const slow = calculateEMAValues(values,26);
+  const macdValues = [];
+  for (let i=0;i<values.length;i++) {
+    if (fast[i] !== null && slow[i] !== null) macdValues.push(fast[i] - slow[i]);
+  }
+  if (macdValues.length < 9) return null;
+  const signalSeries = calculateEMAValues(macdValues,9);
+  const macd = macdValues[macdValues.length-1];
+  const signal = signalSeries[signalSeries.length-1];
+  return {macd,signal,histogram:macd-signal};
 }
-
+function showRSI(id,value) {
+  const el = $(id);
+  if (value === null || !Number.isFinite(value)) { el.textContent = "Nedostatek dat"; el.className = "warning"; return; }
+  let label = "Neutrální";
+  if (value >= 70) label = "Překoupený";
+  else if (value <= 30) label = "Přeprodaný";
+  el.textContent = value.toFixed(1) + " · " + label;
+  el.className = value >= 70 || value <= 30 ? "warning" : "";
+}
+function showMACD(prefix,result) {
+  if (!result) {
+    $( "macd" + prefix ).textContent = "Nedostatek dat";
+    $( "macdSignal" + prefix ).textContent = "Nedostatek dat";
+    $( "momentum" + prefix ).textContent = "Nedostatek dat";
+    $( "momentum" + prefix ).className = "warning";
+    return;
+  }
+  $("macd" + prefix).textContent = result.macd.toFixed(6);
+  $("macdSignal" + prefix).textContent = result.signal.toFixed(6);
+  let label = "Neutrální";
+  let cls = "warning";
+  if (result.histogram > 0 && result.macd > 0) { label = "Rostoucí"; cls = "good"; }
+  else if (result.histogram < 0 && result.macd < 0) { label = "Klesající"; cls = "bad"; }
+  else if (result.histogram > 0) { label = "Slábnoucí pokles / zlepšení"; cls = "warning"; }
+  else if (result.histogram < 0) { label = "Slábnoucí růst / zhoršení"; cls = "warning"; }
+  $("momentum" + prefix).textContent = label;
+  $("momentum" + prefix).className = cls;
+}
+function updateMomentumAnalysis() {
+  const frames = [
+    {suffix:"1",list:candles1},
+    {suffix:"5",list:candles5},
+    {suffix:"15",list:candles15}
+  ];
+  let ready = 0;
+  for (const frame of frames) {
+    const rsi = calculateRSI(frame.list,14);
+    const macd = calculateMACD(frame.list);
+    showRSI("rsi" + frame.suffix,rsi);
+    showMACD(frame.suffix,macd);
+    if (rsi !== null && macd !== null) ready++;
+  }
+  $("momentumInfo").textContent = ready === 3
+    ? "RSI a MACD jsou vypočítané pro všechny tři časové rámce. Jde o analytické ukazatele, nikoli samostatný obchodní signál."
+    : "Některý časový rámec zatím nemá dostatek dokončených svíček. RSI potřebuje alespoň 15 a MACD alespoň 35.";
+}
 function updateTechnicalAnalysis() {
   const complete1 = candles1.filter(c => c.complete === true);
-
-  const e9 = calculateEMA(complete1,9);
-  const e20 = calculateEMA(complete1,20);
-  const e50 = calculateEMA(complete1,50);
-  const e200 = calculateEMA(complete1,200);
-
-  showEMA("ema9",e9);
-  showEMA("ema20",e20);
-  showEMA("ema50",e50);
-  showEMA("ema200",e200);
-
+  showEMA("ema9",calculateEMA(complete1,9));
+  showEMA("ema20",calculateEMA(complete1,20));
+  showEMA("ema50",calculateEMA(complete1,50));
+  showEMA("ema200",calculateEMA(complete1,200));
   showTrend("trend1",trendAnalysis(complete1));
-
-  const e5_20 = calculateEMA(candles5,20);
-  const e5_50 = calculateEMA(candles5,50);
-  showEMA("ema5_20",e5_20);
-  showEMA("ema5_50",e5_50);
+  showEMA("ema5_20",calculateEMA(candles5,20));
+  showEMA("ema5_50",calculateEMA(candles5,50));
   showTrend("trend5",trendAnalysis(candles5));
-
-  const e15_20 = calculateEMA(candles15,20);
-  const e15_50 = calculateEMA(candles15,50);
-  showEMA("ema15_20",e15_20);
-  showEMA("ema15_50",e15_50);
+  showEMA("ema15_20",calculateEMA(candles15,20));
+  showEMA("ema15_50",calculateEMA(candles15,50));
   showTrend("trend15",trendAnalysis(candles15));
-
   $("emaInfo").textContent = complete1.length >= 200
     ? "Výpočty EMA jsou připravené. Trend je orientační a zatím nevytváří obchodní signál."
     : "Pro EMA 200 potřebujeme alespoň 200 dokončených minutových svíček.";
+  updateMomentumAnalysis();
 }
-
-function renderTable(target, list, limit) {
-  const rows = [...list].reverse().slice(0, limit);
-  $(target).innerHTML = rows.length ? rows.map(c => `
-    <tr>
-      <td>${timeText(Number(c.time))}</td>
-      <td>${formatPrice(c.open)}</td>
-      <td>${formatPrice(c.high)}</td>
-      <td>${formatPrice(c.low)}</td>
-      <td>${formatPrice(c.close)}</td>
-      <td class="${c.complete ? "good" : "warning"}">${c.complete ? "Hotová" : "Tvoří se"}</td>
-    </tr>`).join("") : '<tr><td colspan="6">Žádná data</td></tr>';
+function renderTable(target,list,limit) {
+  const rows = [...list].reverse().slice(0,limit);
+  $(target).innerHTML = rows.length ? rows.map(c => `<tr><td>${timeText(Number(c.time))}</td><td>${formatPrice(c.open)}</td><td>${formatPrice(c.high)}</td><td>${formatPrice(c.low)}</td><td>${formatPrice(c.close)}</td><td class="${c.complete ? "good" : "warning"}">${c.complete ? "Hotová" : "Tvoří se"}</td></tr>`).join("") : '<tr><td colspan="6">Žádná data</td></tr>';
 }
-
 function updateSignalState() {
   const payout = Number(window.currentPayout ?? 0);
   const min = Number($("minPayout").value || 0);
@@ -426,30 +373,16 @@ function updateSignalState() {
   const fresh = latest && (Date.now()/1000 - Number(latest.time)) < 150;
   const enough = completed.length >= 200;
   const valid = fresh && recentOK && completed.length >= 20 && payout >= min;
-
   $("moduleConnection").textContent = fresh ? "Aktuální" : "Zkontrolovat";
   $("moduleConnection").className = fresh ? "good" : "bad";
   $("modulePayout").textContent = payout >= min ? "Splňuje limit" : "Nesplňuje limit";
   $("modulePayout").className = payout >= min ? "good" : "bad";
-  $("moduleCandles").textContent = completed.length + " hotových" +
-    (enough ? " · dostatek pro EMA 200" : " · sbíráme historii");
-  $("moduleGaps").textContent = recentOK
-    ? "Bez aktuálních mezer · " + check.gaps + " historických"
-    : "Chybí aktuální svíčky";
+  $("moduleCandles").textContent = completed.length + " hotových" + (enough ? " · dostatek pro EMA 200" : " · sbíráme historii");
+  $("moduleGaps").textContent = recentOK ? "Bez aktuálních mezer · " + check.gaps + " historických" : "Chybí aktuální svíčky";
   $("moduleGaps").className = recentOK ? "good" : "bad";
   $("module5m").textContent = candles5.length + " načtených";
   $("module15m").textContent = candles15.length + " načtených";
-
-  $("signalWarning").textContent = !fresh
-    ? "Data nejsou dostatečně aktuální."
-    : !recentOK
-      ? "V posledních 10 dokončených svíčkách chybí data. Analýza je pozastavena."
-      : !enough
-        ? "Pro EMA 200 potřebujeme alespoň 200 hotových svíček."
-        : payout < min
-          ? "Výplata nesplňuje nastavený limit."
-          : "Základní kontrola dat prošla. Technická strategie se teprve připravuje.";
-
+  $("signalWarning").textContent = !fresh ? "Data nejsou dostatečně aktuální." : !recentOK ? "V posledních 10 dokončených svíčkách chybí data. Analýza je pozastavena." : !enough ? "Pro EMA 200 potřebujeme alespoň 200 hotových svíček." : payout < min ? "Výplata nesplňuje nastavený limit." : "Základní kontrola dat prošla. Technická strategie se teprve připravuje.";
   if (!monitoring) {
     $("signalStatus").innerHTML = "<strong>NEAKTIVNÍ</strong>";
     $("signalText").textContent = "Po zahájení začneme sledovat vybraný instrument.";
@@ -458,52 +391,35 @@ function updateSignalState() {
     $("signalText").textContent = "Příležitost se zatím nepřipravuje. Kontrolujeme kvalitu dat.";
   } else {
     $("signalStatus").innerHTML = "<strong>WAIT · Data připravena</strong>";
-    $("signalText").textContent = "Data splňují základní kontroly. EMA se počítá, obchodní strategie zatím není aktivní.";
+    $("signalText").textContent = "Data splňují základní kontroly. EMA, RSI a MACD se počítají, obchodní strategie zatím není aktivní.";
   }
 }
-
 async function loadCandles(tf,limit) {
-  const url = "/api/candles?symbol=" + encodeURIComponent(selectedSymbol) +
-    "&tf=" + tf + "&limit=" + limit;
+  const url = "/api/candles?symbol=" + encodeURIComponent(selectedSymbol) + "&tf=" + tf + "&limit=" + limit;
   return getJSON(url);
 }
-
 async function loadAll(forceHigher=false) {
   if (!selectedSymbol || busy) return;
   busy = true;
-
   try {
     const data = await loadCandles("1m",250);
     candles1 = normalizeCandles(data.candles);
     const payout = data.payout || {};
     window.currentPayout = Number(payout.value || 0);
-
-    $("price").textContent = candles1.length
-      ? formatPrice(candles1[candles1.length-1].close) : "—";
+    $("price").textContent = candles1.length ? formatPrice(candles1[candles1.length-1].close) : "—";
     $("payout").textContent = window.currentPayout + " %";
     $("activity").textContent = payout.active ? "Aktivní" : "Neaktivní";
     $("activity").className = payout.active ? "good" : "bad";
-    $("payoutInfo").textContent = window.currentPayout >= Number($("minPayout").value)
-      ? "Výplata splňuje nastavený limit."
-      : "Výplata je pod nastaveným limitem.";
-
+    $("payoutInfo").textContent = window.currentPayout >= Number($("minPayout").value) ? "Výplata splňuje nastavený limit." : "Výplata je pod nastaveným limitem.";
     $("connection").textContent = "Připojeno · Pocket Option OTC";
     $("connection").className = "status";
-
     const latest = candles1[candles1.length-1];
-    $("updateTime").textContent = "Aktualizace: " +
-      new Date().toLocaleTimeString("cs-CZ") +
-      " · Poslední svíčka: " + (latest ? timeText(Number(latest.time)) : "—");
-
+    $("updateTime").textContent = "Aktualizace: " + new Date().toLocaleTimeString("cs-CZ") + " · Poslední svíčka: " + (latest ? timeText(Number(latest.time)) : "—");
     renderTable("latestCandles",candles1,10);
     renderTable("historyCandles",candles1,250);
-
     const stats = checkGaps(candles1,60);
-    $("historyInfo").textContent = candles1.length + " načtených svíček · " +
-      stats.complete + " hotových · " + stats.gaps + " historických časových mezer.";
-
+    $("historyInfo").textContent = candles1.length + " načtených svíček · " + stats.complete + " hotových · " + stats.gaps + " historických časových mezer.";
     const now = Date.now();
-
     if (forceHigher || now-last5Load > 60000) {
       try {
         const d5 = await loadCandles("5m",100);
@@ -511,11 +427,8 @@ async function loadAll(forceHigher=false) {
         renderTable("history5",candles5,100);
         $("history5Info").textContent = candles5.length + " načtených 5minutových svíček.";
         last5Load = now;
-      } catch(e) {
-        $("history5Info").textContent = "Načtení 5m dat se nezdařilo: " + e.message;
-      }
+      } catch(e) { $("history5Info").textContent = "Načtení 5m dat se nezdařilo: " + e.message; }
     }
-
     if (forceHigher || now-last15Load > 60000) {
       try {
         const d15 = await loadCandles("15m",100);
@@ -523,59 +436,32 @@ async function loadAll(forceHigher=false) {
         renderTable("history15",candles15,100);
         $("history15Info").textContent = candles15.length + " načtených 15minutových svíček.";
         last15Load = now;
-      } catch(e) {
-        $("history15Info").textContent = "Načtení 15m dat se nezdařilo: " + e.message;
-      }
+      } catch(e) { $("history15Info").textContent = "Načtení 15m dat se nezdařilo: " + e.message; }
     }
-
     updateTechnicalAnalysis();
     updateSignalState();
-
   } catch(error) {
     $("connection").textContent = "Chyba dat: " + error.message;
     $("connection").className = "danger";
     $("signalWarning").textContent = "Analýza pozastavena. Nepodařilo se načíst aktuální data.";
-  } finally {
-    busy = false;
-  }
+  } finally { busy = false; }
 }
-
 function addLog(message) {
   signalLog.unshift(new Date().toLocaleTimeString("cs-CZ") + " · " + message);
   signalLog = signalLog.slice(0,20);
-  $("signalHistory").innerHTML = signalLog.map(s =>
-    "<div class='row'>" + safeText(s) + "</div>"
-  ).join("");
+  $("signalHistory").innerHTML = signalLog.map(s => "<div class='row'>" + safeText(s) + "</div>").join("");
 }
-
 $("search").addEventListener("input",renderSymbols);
-
 $("symbol").addEventListener("change",async () => {
   selectedSymbol = $("symbol").value;
-  candles1 = [];
-  candles5 = [];
-  candles15 = [];
-  last5Load = 0;
-  last15Load = 0;
-  monitoring = false;
+  candles1 = []; candles5 = []; candles15 = [];
+  last5Load = 0; last15Load = 0; monitoring = false;
   addLog("Změněn instrument na " + selectedSymbol);
   await loadAll(true);
 });
-
 $("minPayout").addEventListener("input",updateSignalState);
-
-$("startBtn").addEventListener("click",() => {
-  monitoring = true;
-  addLog("Zahájeno sledování " + selectedSymbol);
-  updateSignalState();
-});
-
-$("cancelBtn").addEventListener("click",() => {
-  monitoring = false;
-  addLog("Sledování příležitosti zrušeno.");
-  updateSignalState();
-});
-
+$("startBtn").addEventListener("click",() => { monitoring = true; addLog("Zahájeno sledování " + selectedSymbol); updateSignalState(); });
+$("cancelBtn").addEventListener("click",() => { monitoring = false; addLog("Sledování příležitosti zrušeno."); updateSignalState(); });
 loadSymbols();
 setInterval(() => loadAll(false),5000);
 </script>
