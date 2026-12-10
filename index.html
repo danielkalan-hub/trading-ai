@@ -103,6 +103,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="row"><span>Kontrola časových mezer</span><strong id="moduleGaps">Čekám</strong></div>
   <div class="row"><span>Historie 5 minut</span><strong id="module5m">Čekám</strong></div>
   <div class="row"><span>Historie 15 minut</span><strong id="module15m">Čekám</strong></div>
+  <div class="row"><span>Bollinger Bands / ATR</span><strong id="moduleVolatility">Čekám</strong></div>
 </section>
 
 <section class="card">
@@ -147,6 +148,36 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </section>
 
 <section class="card">
+  <h2>Volatilita · Bollinger Bands + ATR</h2>
+  <p>Bollinger Bands (20, 2) ukazují polohu ceny vůči statistickému pásmu. ATR (14) měří průměrný skutečný rozsah pohybu. Výpočty používají pouze dokončené svíčky a samy o sobě nevytvářejí obchodní signál.</p>
+  <h3>Časový rámec 1 minuta</h3>
+  <div class="row"><span>Horní pásmo</span><strong id="bbUpper1">Čekám</strong></div>
+  <div class="row"><span>Střední pásmo (SMA 20)</span><strong id="bbMiddle1">Čekám</strong></div>
+  <div class="row"><span>Dolní pásmo</span><strong id="bbLower1">Čekám</strong></div>
+  <div class="row"><span>Poloha ceny</span><strong id="bbPosition1">Čekám</strong></div>
+  <div class="row"><span>Šířka pásem</span><strong id="bbWidth1">Čekám</strong></div>
+  <div class="row"><span>ATR 14</span><strong id="atr1">Čekám</strong></div>
+  <div class="row"><span>ATR vůči ceně</span><strong id="atrPercent1">Čekám</strong></div>
+  <h3>Časový rámec 5 minut</h3>
+  <div class="row"><span>Horní pásmo</span><strong id="bbUpper5">Čekám</strong></div>
+  <div class="row"><span>Střední pásmo (SMA 20)</span><strong id="bbMiddle5">Čekám</strong></div>
+  <div class="row"><span>Dolní pásmo</span><strong id="bbLower5">Čekám</strong></div>
+  <div class="row"><span>Poloha ceny</span><strong id="bbPosition5">Čekám</strong></div>
+  <div class="row"><span>Šířka pásem</span><strong id="bbWidth5">Čekám</strong></div>
+  <div class="row"><span>ATR 14</span><strong id="atr5">Čekám</strong></div>
+  <div class="row"><span>ATR vůči ceně</span><strong id="atrPercent5">Čekám</strong></div>
+  <h3>Časový rámec 15 minut</h3>
+  <div class="row"><span>Horní pásmo</span><strong id="bbUpper15">Čekám</strong></div>
+  <div class="row"><span>Střední pásmo (SMA 20)</span><strong id="bbMiddle15">Čekám</strong></div>
+  <div class="row"><span>Dolní pásmo</span><strong id="bbLower15">Čekám</strong></div>
+  <div class="row"><span>Poloha ceny</span><strong id="bbPosition15">Čekám</strong></div>
+  <div class="row"><span>Šířka pásem</span><strong id="bbWidth15">Čekám</strong></div>
+  <div class="row"><span>ATR 14</span><strong id="atr15">Čekám</strong></div>
+  <div class="row"><span>ATR vůči ceně</span><strong id="atrPercent15">Čekám</strong></div>
+  <p id="volatilityInfo" style="margin-top:14px">Čekám na dostatek dokončených svíček.</p>
+</section>
+
+<section class="card">
   <h2>Posledních 10 svíček · 1 minuta</h2>
   <div class="tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="latestCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div>
   <details><summary>Historie 1minutových svíček · až 250</summary><p id="historyInfo">Historie se načítá...</p><div class="history-scroll tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="historyCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div></details>
@@ -160,7 +191,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </section>
 
 <section class="card"><h2>Historie signálů</h2><div id="signalHistory" class="small">Zatím nebyl vytvořen žádný signál.</div></section>
-<footer>Trading AI · EMA + RSI + MACD · Bez automatického obchodování</footer>
+<footer>Trading AI · EMA + RSI + MACD + Bollinger Bands + ATR · Bez automatického obchodování</footer>
 </main>
 
 <script>
@@ -180,8 +211,15 @@ function getCompleteCloses(list) {
 }
 async function getJSON(path) {
   const response = await fetch(API + path, {cache:"no-store"});
-  if (!response.ok) throw new Error("HTTP " + response.status);
-  const data = await response.json();
+  const responseText = await response.text();
+  let data = null;
+  try { data = responseText ? JSON.parse(responseText) : null; }
+  catch (_) { data = null; }
+  if (!response.ok) {
+    const detail = data && (data.error || data.message) ? (data.error || data.message) : "Server nevrátil podrobnosti.";
+    throw new Error("HTTP " + response.status + " · " + detail);
+  }
+  if (!data) throw new Error("Server vrátil neplatnou odpověď.");
   if (data.ok === false) throw new Error(data.error || "Chyba dat");
   return data;
 }
@@ -339,6 +377,80 @@ function updateMomentumAnalysis() {
     ? "RSI a MACD jsou vypočítané pro všechny tři časové rámce. Jde o analytické ukazatele, nikoli samostatný obchodní signál."
     : "Některý časový rámec zatím nemá dostatek dokončených svíček. RSI potřebuje alespoň 15 a MACD alespoň 35.";
 }
+function calculateBollingerBands(list, period=20, deviations=2) {
+  const values = getCompleteCloses(list);
+  if (values.length < period) return null;
+  const window = values.slice(-period);
+  const middle = window.reduce((sum,value) => sum + value,0) / period;
+  const variance = window.reduce((sum,value) => sum + Math.pow(value-middle,2),0) / period;
+  const standardDeviation = Math.sqrt(variance);
+  const upper = middle + deviations * standardDeviation;
+  const lower = middle - deviations * standardDeviation;
+  const close = values[values.length-1];
+  const widthPercent = middle !== 0 ? ((upper-lower)/Math.abs(middle))*100 : null;
+  let position = "Uvnitř pásem", className = "";
+  const bandWidth = upper-lower;
+  if (close > upper) { position = "Nad horním pásmem"; className = "warning"; }
+  else if (close < lower) { position = "Pod dolním pásmem"; className = "warning"; }
+  else if (bandWidth > 0 && close >= upper-bandWidth*0.1) { position = "Blízko horního pásma"; className = "warning"; }
+  else if (bandWidth > 0 && close <= lower+bandWidth*0.1) { position = "Blízko dolního pásma"; className = "warning"; }
+  return {upper,middle,lower,widthPercent,position,className};
+}
+function calculateATR(list, period=14) {
+  const complete = (list || []).filter(c => c.complete === true);
+  if (complete.length < period+1) return null;
+  const trueRanges = [];
+  for (let i=1;i<complete.length;i++) {
+    const high = Number(complete[i].high);
+    const low = Number(complete[i].low);
+    const previousClose = Number(complete[i-1].close);
+    trueRanges.push(Math.max(high-low,Math.abs(high-previousClose),Math.abs(low-previousClose)));
+  }
+  if (trueRanges.length < period) return null;
+  let atr = trueRanges.slice(0,period).reduce((sum,value) => sum+value,0)/period;
+  for (let i=period;i<trueRanges.length;i++) atr = ((atr*(period-1))+trueRanges[i])/period;
+  return atr;
+}
+function showVolatilityFrame(suffix,list) {
+  const bb = calculateBollingerBands(list,20,2);
+  const atr = calculateATR(list,14);
+  const ids = ["bbUpper","bbMiddle","bbLower","bbPosition","bbWidth","atr","atrPercent"];
+  if (!bb) {
+    for (const id of ids) { $(id+suffix).textContent = "Nedostatek dat"; $(id+suffix).className = "warning"; }
+    return false;
+  }
+  $("bbUpper"+suffix).textContent = formatPrice(bb.upper);
+  $("bbMiddle"+suffix).textContent = formatPrice(bb.middle);
+  $("bbLower"+suffix).textContent = formatPrice(bb.lower);
+  $("bbPosition"+suffix).textContent = bb.position;
+  $("bbPosition"+suffix).className = bb.className;
+  $("bbWidth"+suffix).textContent = bb.widthPercent === null ? "—" : bb.widthPercent.toFixed(3)+" %";
+  if (atr === null) {
+    $("atr"+suffix).textContent = "Nedostatek dat";
+    $("atrPercent"+suffix).textContent = "Nedostatek dat";
+    $("atr"+suffix).className = $("atrPercent"+suffix).className = "warning";
+    return false;
+  }
+  const close = getCompleteCloses(list).slice(-1)[0];
+  $("atr"+suffix).textContent = formatPrice(atr);
+  $("atrPercent"+suffix).textContent = close ? ((atr/Math.abs(close))*100).toFixed(3)+" %" : "—";
+  $("atr"+suffix).className = $("atrPercent"+suffix).className = "";
+  return true;
+}
+function updateVolatilityAnalysis() {
+  const frames = [
+    {suffix:"1",list:candles1},
+    {suffix:"5",list:candles5},
+    {suffix:"15",list:candles15}
+  ];
+  let ready = 0;
+  for (const frame of frames) if (showVolatilityFrame(frame.suffix,frame.list)) ready++;
+  $("volatilityInfo").textContent = ready === 3
+    ? "Bollinger Bands a ATR jsou vypočítané pro všechny tři časové rámce. Šířka pásem a ATR popisují volatilitu; nejsou samostatným pokynem CALL ani PUT."
+    : "Některý časový rámec zatím nemá dostatek dokončených svíček. Bollinger Bands potřebují alespoň 20 a ATR alespoň 15 dokončených svíček.";
+  $("moduleVolatility").textContent = ready+" / 3 rámce připravené";
+  $("moduleVolatility").className = ready === 3 ? "good" : "warning";
+}
 function updateTechnicalAnalysis() {
   const complete1 = candles1.filter(c => c.complete === true);
   showEMA("ema9",calculateEMA(complete1,9));
@@ -356,6 +468,7 @@ function updateTechnicalAnalysis() {
     ? "Výpočty EMA jsou připravené. Trend je orientační a zatím nevytváří obchodní signál."
     : "Pro EMA 200 potřebujeme alespoň 200 dokončených minutových svíček.";
   updateMomentumAnalysis();
+  updateVolatilityAnalysis();
 }
 function renderTable(target,list,limit) {
   const rows = [...list].reverse().slice(0,limit);
