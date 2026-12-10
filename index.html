@@ -1,1 +1,130 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e8edf7;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#111a2e;border-bottom:1px solid #26334b}
+h1{margin:0;font-size:25px;letter-spacing:1px}
+.sub{color:#91a0b9;font-size:12px;margin-top:6px}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:#131e32;border:1px solid #263650;border-radius:14px;padding:17px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 15px;color:#b9c9e5}
+label{display:block;color:#9eacc3;font-size:12px;margin:12px 0 6px}
+select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #344663;background:#0d1729;color:#fff;font-size:14px}
+button{background:#2563eb;border:0;font-weight:bold;margin-top:12px}
+button:active{opacity:.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.status{display:flex;align-items:center;gap:9px;color:#fbbf24;font-size:13px}
+.dot{width:9px;height:9px;background:#f59e0b;border-radius:50%}
+.signal{text-align:center;padding:24px 10px}
+.signal strong{font-size:28px;display:block;margin:12px 0}
+.muted{color:#93a3bd;font-size:12px;line-height:1.6}
+.warning{color:#fbbf24;font-size:12px;line-height:1.5}
+.history{font-size:13px;color:#bdc9dc;line-height:2}
+footer{text-align:center;color:#71819d;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>TRADING AI</h1>
+<div class="sub">OTC MARKET ANALYSIS • MANUAL ASSISTANT</div>
+</header>
+<main>
+<div class="card">
+<h2>DATOVÉ PŘIPOJENÍ</h2>
+<div class="status"><span class="dot"></span><span id="connection">Demo režim – bez živých dat</span></div>
+<p class="muted">OTCFeed zatím není připojen. Žádné skutečné ceny se nyní nenačítají.</p>
+</div>
+
+<div class="card">
+<h2>NASTAVENÍ ANALÝZY</h2>
+<div class="grid">
+<div>
+<label>Měnový pár</label>
+<select id="pair">
+<option>EUR/USD OTC</option>
+<option>GBP/USD OTC</option>
+<option>USD/JPY OTC</option>
+<option>AUD/USD OTC</option>
+<option>USD/CAD OTC</option>
+<option>EUR/JPY OTC</option>
+</select>
+</div>
+<div>
+<label>Expirace</label>
+<select id="expiry">
+<option>1 minuta</option>
+<option>5 minut</option>
+<option>15 minut</option>
+<option>30 minut</option>
+</select>
+</div>
+</div>
+<label>Režim analýzy</label>
+<select id="mode">
+<option>Oba režimy</option>
+<option>Okamžitý signál</option>
+<option>Sledovat příležitost</option>
+</select>
+<button onclick="prepare()">ZAHÁJIT ANALÝZU (DEMO)</button>
+</div>
+
+<div class="card signal">
+<h2>VÝSLEDEK ANALÝZY</h2>
+<div id="result" class="muted">Čekám na spuštění analýzy.</div>
+<strong id="direction">—</strong>
+<div id="score" class="muted">Kvalita setupu: —</div>
+</div>
+
+<div class="card">
+<h2>STAV SIGNÁLU</h2>
+<div id="phase" class="muted">Zatím žádná příležitost.</div>
+</div>
+
+<div class="card">
+<h2>ANALYTICKÉ MODULY</h2>
+<div class="history">
+• Support / Resistance<br>
+• Price Action<br>
+• Candlestick patterns<br>
+• EMA 9 / 20 / 50 / 200<br>
+• RSI / MACD<br>
+• Bollinger Bands / ATR<br>
+• Multi-timeframe analýza<br>
+• Elliottovy vlny – doplňkově
+</div>
+</div>
+
+<div class="card">
+<h2>HISTORIE</h2>
+<div id="history" class="muted">Zatím bez záznamů.</div>
+</div>
+
+<div class="warning">
+UPOZORNĚNÍ: Toto je demonstrační prototyp. Výsledky nejsou založeny na živých datech ani skutečné tržní analýze. Nepoužívej je k obchodování.
+</div>
+</main>
+<footer>TRADING AI • DEVELOPMENT VERSION 0.1</footer>
+
+<script>
+function prepare(){
+ const pair=document.getElementById("pair").value;
+ const expiry=document.getElementById("expiry").value;
+ const mode=document.getElementById("mode").value;
+ document.getElementById("result").textContent=
+ "Demonstrační analýza pro "+pair+" • "+expiry;
+ document.getElementById("direction").textContent="WAIT";
+ document.getElementById("score").textContent="Kvalita setupu: nevyhodnocena";
+ document.getElementById("phase").textContent=
+ mode+": Příprava → čekání na potvrzení. Živá data nejsou připojena.";
+ document.getElementById("history").textContent=
+ new Date().toLocaleTimeString("cs-CZ")+" • "+pair+" • "+expiry+" • DEMO – WAIT";
+}
+</script>
+</body>
+</html>
 
