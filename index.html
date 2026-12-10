@@ -287,7 +287,9 @@ function checkGaps(list, interval) {
   let gaps = 0;
   for (let i=1;i<complete.length;i++) {
     const difference = Number(complete[i].time) - Number(complete[i-1].time);
-    if (difference > interval) gaps += Math.max(1, Math.round(difference / interval) - 1);
+    if (difference > interval) {
+      gaps += Math.max(1, Math.round(difference / interval) - 1);
+    }
   }
   return {complete:complete.length,gaps};
 }
@@ -308,38 +310,58 @@ function renderTable(target, list, limit) {
 function updateSignalState() {
   const payout = Number(window.currentPayout ?? 0);
   const min = Number($("minPayout").value || 0);
+
+  // Celková historie: staré mezery pouze evidujeme.
   const check = checkGaps(candles1, 60);
+
+  // Aktuální kontrola: posledních 10 dokončených svíček.
+  const completed = candles1.filter(c => c.complete === true);
+  const recent = completed.slice(-10);
+  const recentCheck = checkGaps(recent, 60);
+  const recentOK = recent.length === 10 && recentCheck.gaps === 0;
+
   const latest = candles1[candles1.length - 1];
   const fresh = latest && (Date.now()/1000 - Number(latest.time)) < 150;
-  const enough = check.complete >= 200;
-  const valid = fresh && check.gaps === 0 && check.complete >= 20 && payout >= min;
+  const enough = completed.length >= 200;
+
+  // Staré mezery neblokují analýzu. Rozhodují pouze aktuální data.
+  const valid = fresh && recentOK && completed.length >= 20 && payout >= min;
 
   $("moduleConnection").textContent = fresh ? "Aktuální" : "Zkontrolovat";
   $("moduleConnection").className = fresh ? "good" : "bad";
+
   $("modulePayout").textContent = payout >= min ? "Splňuje limit" : "Nesplňuje limit";
   $("modulePayout").className = payout >= min ? "good" : "bad";
-  $("moduleCandles").textContent = check.complete + " hotových" + (enough ? " · dostatek pro EMA 200" : " · sbíráme historii");
-  $("moduleGaps").textContent = check.gaps ? check.gaps + " mezer" : "Bez mezer";
-  $("moduleGaps").className = check.gaps ? "bad" : "good";
+
+  $("moduleCandles").textContent =
+    completed.length + " hotových" +
+    (enough ? " · dostatek pro EMA 200" : " · sbíráme historii");
+
+  $("moduleGaps").textContent = recentOK
+    ? "Bez aktuálních mezer · " + check.gaps + " historických"
+    : "Chybí aktuální svíčky";
+
+  $("moduleGaps").className = recentOK ? "good" : "bad";
+
   $("module5m").textContent = candles5.length + " načtených";
   $("module15m").textContent = candles15.length + " načtených";
 
   $("signalWarning").textContent = !fresh
     ? "Data nejsou dostatečně aktuální."
-    : check.gaps
-      ? "Pozor: chybí " + check.gaps + " minutových svíček. Analýzu je nutné pozastavit."
+    : !recentOK
+      ? "Pozor: v posledních 10 dokončených svíčkách chybí data. Analýza je pozastavena."
       : !enough
-        ? "Zatím máme " + check.complete + " hotových svíček. Pro EMA 200 potřebujeme alespoň 200."
+        ? "Máme " + completed.length + " hotových svíček. Pro EMA 200 potřebujeme alespoň 200."
         : payout < min
           ? "Výplata nesplňuje nastavený limit."
-          : "Základní kontrola dat prošla. Technická strategie ještě není aktivní.";
+          : "Aktuální data jsou v pořádku. Starší mezery v historii neblokují kontrolu. Technická strategie ještě není aktivní.";
 
   if (!monitoring) {
     $("signalStatus").innerHTML = "<strong>NEAKTIVNÍ</strong>";
     $("signalText").textContent = "Po zahájení začneme sledovat vybraný instrument.";
   } else if (!valid) {
     $("signalStatus").innerHTML = "<strong>WAIT · Čekání na kvalitní data</strong>";
-    $("signalText").textContent = "Příležitost se zatím nepřipravuje. Kontrolujeme kvalitu dat.";
+    $("signalText").textContent = "Příležitost se zatím nepřipravuje. Kontrolujeme kvalitu aktuálních dat.";
   } else {
     $("signalStatus").innerHTML = "<strong>WAIT · Data připravena</strong>";
     $("signalText").textContent = "Data splňují základní kontroly. Samotná obchodní strategie se teprve připravuje.";
@@ -360,17 +382,22 @@ async function loadAll(forceHigher=false) {
     candles1 = normalizeCandles(data.candles);
     const payout = data.payout || {};
     window.currentPayout = Number(payout.value || 0);
+
     $("price").textContent = candles1.length
       ? formatPrice(candles1[candles1.length-1].close)
       : "—";
+
     $("payout").textContent = window.currentPayout + " %";
     $("activity").textContent = payout.active ? "Aktivní" : "Neaktivní";
     $("activity").className = payout.active ? "good" : "bad";
+
     $("payoutInfo").textContent = window.currentPayout >= Number($("minPayout").value)
       ? "Výplata splňuje nastavený limit."
       : "Výplata je pod nastaveným limitem.";
+
     $("connection").textContent = "Připojeno · Pocket Option OTC";
     $("connection").className = "status";
+
     const latest = candles1[candles1.length-1];
     $("updateTime").textContent = "Aktualizace: " +
       new Date().toLocaleTimeString("cs-CZ") +
@@ -378,12 +405,14 @@ async function loadAll(forceHigher=false) {
 
     renderTable("latestCandles", candles1, 10);
     renderTable("historyCandles", candles1, 250);
+
     const stats = checkGaps(candles1, 60);
     $("historyInfo").textContent =
       candles1.length + " načtených svíček · " + stats.complete +
-      " hotových · " + stats.gaps + " časových mezer.";
+      " hotových · " + stats.gaps + " historických časových mezer.";
 
     const now = Date.now();
+
     if (forceHigher || now-last5Load > 60000) {
       try {
         const d5 = await loadCandles("5m", 100);
@@ -395,6 +424,7 @@ async function loadAll(forceHigher=false) {
         $("history5Info").textContent = "Načtení 5m dat se nezdařilo: " + e.message;
       }
     }
+
     if (forceHigher || now-last15Load > 60000) {
       try {
         const d15 = await loadCandles("15m", 100);
@@ -406,7 +436,9 @@ async function loadAll(forceHigher=false) {
         $("history15Info").textContent = "Načtení 15m dat se nezdařilo: " + e.message;
       }
     }
+
     updateSignalState();
+
   } catch(error) {
     $("connection").textContent = "Chyba dat: " + error.message;
     $("connection").className = "danger";
@@ -419,10 +451,13 @@ async function loadAll(forceHigher=false) {
 function addLog(message) {
   signalLog.unshift(new Date().toLocaleTimeString("cs-CZ") + " · " + message);
   signalLog = signalLog.slice(0,20);
-  $("signalHistory").innerHTML = signalLog.map(s => "<div class='row'>" + safeText(s) + "</div>").join("");
+  $("signalHistory").innerHTML = signalLog.map(s =>
+    "<div class='row'>" + safeText(s) + "</div>"
+  ).join("");
 }
 
 $("search").addEventListener("input", renderSymbols);
+
 $("symbol").addEventListener("change", async () => {
   selectedSymbol = $("symbol").value;
   candles1 = [];
@@ -434,6 +469,7 @@ $("symbol").addEventListener("change", async () => {
   addLog("Změněn instrument na " + selectedSymbol);
   await loadAll(true);
 });
+
 $("minPayout").addEventListener("input", updateSignalState);
 
 $("startBtn").addEventListener("click", () => {
