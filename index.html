@@ -600,72 +600,84 @@ function updateDecisionModule() {
   const payout=Number(window.currentPayout||0), minPayout=Number($("minPayout").value||0);
   const payoutActive=window.currentPayoutActive===true;
   const latest=completed1[completed1.length-1];
-  const age=latest ? Date.now()/1000-Number(latest.time) : Infinity;
-  const fresh=!!latest && age>=-30 && age<180;
+  const age=latest ? Date.now()/1000-Number(latest.time)-60 : Infinity;
+  const fresh=!!latest && age>=-30 && age<120;
   const recent=completed1.slice(-10), gaps=checkGaps(recent,60);
   const noGaps=recent.length===10 && gaps.gaps===0;
-  const dataReady=fresh && noGaps && completed1.length>=50 && completed5.length>=30 && completed15.length>=30 && payoutActive && payout>=minPayout;
+  const enoughHistory=completed1.length>=50 && completed5.length>=50 && completed15.length>=50;
+  const dataReady=fresh && noGaps && enoughHistory && payoutActive && payout>=minPayout;
+
   const t15=trendAnalysis(completed15), t5=trendAnalysis(completed5), t1=trendAnalysis(completed1);
   const d15=directionFromText(t15.text), d5=directionFromText(t5.text), d1=directionFromText(t1.text);
   const pa1=analyzePriceAction(candles1), pa5=analyzePriceAction(candles5), pa15=analyzePriceAction(candles15);
-  const emaAgree=(d15!=="NEUTRAL" && d15===d5);
-  const momentum1=momentumDirection(candles1), momentum5=momentumDirection(candles5);
-  const momentumAgree=momentum1!=="NEUTRAL" && momentum1===momentum5;
-  let direction=emaAgree?d5:(d15!=="NEUTRAL"?d15:d5);
   const structure15=pa15?directionFromText(pa15.structure):"NEUTRAL";
   const structure5=pa5?directionFromText(pa5.structure):"NEUTRAL";
-  const structureAgree=structure15!=="NEUTRAL" && structure15===structure5;
-  if (structureAgree) direction=structure5;
+  const momentum1=momentumDirection(candles1), momentum5=momentumDirection(candles5);
+  const momentumAgree=momentum1!=="NEUTRAL" && momentum1===momentum5;
+
+  // Směr se určí pouze tehdy, když EMA trend i Price Action struktura
+  // souhlasí na 15m i 5m. Neutrální ani rozporný rámec se nepřeklápí na CALL/PUT.
+  const contextConflict=(d15!=="NEUTRAL" && structure15!=="NEUTRAL" && d15!==structure15) ||
+    (d5!=="NEUTRAL" && structure5!=="NEUTRAL" && d5!==structure5) ||
+    (d15!=="NEUTRAL" && d5!=="NEUTRAL" && d15!==d5) ||
+    (structure15!=="NEUTRAL" && structure5!=="NEUTRAL" && structure15!==structure5);
+  const contextAligned=d15!=="NEUTRAL" && d5!=="NEUTRAL" && structure15!=="NEUTRAL" && structure5!=="NEUTRAL" &&
+    d15===d5 && d15===structure15 && d15===structure5 && !contextConflict;
+  const direction=contextAligned?d15:"NEUTRAL";
+
   const breakout1=pa1?pa1.breakout:"";
   const triggerCall=breakout1==="Potvrzený průraz rezistence";
   const triggerPut=breakout1==="Potvrzený průraz supportu";
-  const trigger=(direction==="CALL" && triggerCall)||(direction==="PUT" && triggerPut);
-  const triggerConfirmed=pa1 && ((direction==="CALL" && breakout1==="Potvrzený průraz rezistence") || (direction==="PUT" && breakout1==="Potvrzený průraz supportu"));
+  const triggerConfirmed=(direction==="CALL" && triggerCall)||(direction==="PUT" && triggerPut);
   const pattern1=pa1?pa1.pattern:"";
-  const candleSupport=(direction==="CALL" && /Bullish|Hammer|spodní odmítnutí/i.test(pattern1)) || (direction==="PUT" && /Bearish|Shooting Star|horní odmítnutí/i.test(pattern1));
+  const candleSupport=(direction==="CALL" && /Bullish|Hammer|spodní odmítnutí/i.test(pattern1)) ||
+    (direction==="PUT" && /Bearish|Shooting Star|horní odmítnutí/i.test(pattern1));
   const volatility=calculateBollingerBands(candles1,20,2), atr=calculateATR(candles1,14);
   const volatilityReady=!!volatility && atr!==null;
+
   let score=0;
   if (dataReady) score+=25;
-  if (d15!=="NEUTRAL" && d5===d15) score+=15;
-  if (structureAgree && direction===structure5) score+=15;
-  if (d1===direction && direction!=="NEUTRAL") score+=10;
-  if (momentumAgree && momentum1===direction) score+=10;
-  if (trigger) score+=15;
-  if (triggerConfirmed) score+=5;
+  if (contextAligned) score+=30;
+  if (direction!=="NEUTRAL" && d1===direction) score+=10;
+  if (direction!=="NEUTRAL" && momentumAgree && momentum1===direction) score+=10;
+  if (triggerConfirmed) score+=15;
   if (candleSupport) score+=5;
   if (volatilityReady) score+=5;
+
   const blockers=[];
-  if (!fresh) blockers.push("Minutová data nejsou dostatečně aktuální.");
+  if (!fresh) blockers.push("Poslední dokončená minutová svíčka je zastaralá nebo její čas nelze ověřit.");
   if (!noGaps) blockers.push("V posledních 10 dokončených minutových svíčkách jsou mezery nebo chybí historie.");
-  if (completed1.length<50 || completed5.length<30 || completed15.length<30) blockers.push("Nedostatek historie pro všechny časové rámce.");
+  if (!enoughHistory) blockers.push("Nedostatek historie: pro rozhodnutí je potřeba alespoň 50 dokončených svíček v každém rámci.");
   if (!payoutActive) blockers.push("Instrument nebo výplata nejsou právě aktivní.");
   if (payout<minPayout) blockers.push("Výplata je pod nastaveným minimem.");
-  if (!emaAgree) blockers.push("Trend 15m a 5m není ve shodě.");
-  if (!structureAgree) blockers.push("Struktura trhu 15m a 5m nepotvrzuje stejný směr.");
-  if (!trigger) blockers.push("Na 1m zatím není spouštěč odpovídající hlavnímu směru.");
-  if (!momentumAgree) blockers.push("Momentum 1m a 5m není ve shodě.");
-  const ready= dataReady && emaAgree && structureAgree && triggerConfirmed && direction!=="NEUTRAL";
-  const prepared= dataReady && direction!=="NEUTRAL" && emaAgree && structureAgree && trigger;
-  const state=!monitoring?"NEAKTIVNÍ · zapni sledování":!dataReady?"WAIT · kontrola dat":ready?"POTVRZENÝ ANALYTICKÝ SETUP · testovací":prepared?"PŘÍPRAVA "+direction:"WAIT · bez kvalitního setupu";
-  const stateClass=ready?"good":prepared?"warning":"warning";
+  if (contextConflict) blockers.push("ROZPOR ANALÝZ: EMA trend a Price Action struktura nebo časové rámce ukazují odlišné směry.");
+  else if (!contextAligned) blockers.push("Hlavní směr není potvrzen současnou shodou 15m a 5m trendu i struktury trhu.");
+  if (direction!=="NEUTRAL" && d1!==direction) blockers.push("Minutový trend zatím nepotvrzuje hlavní směr.");
+  if (direction==="NEUTRAL" || !triggerConfirmed) blockers.push("Na 1m není potvrzený průraz ve směru hlavního kontextu.");
+  if (direction!=="NEUTRAL" && !momentumAgree) blockers.push("Momentum 1m a 5m není ve shodě.");
+
+  const ready=dataReady && contextAligned && d1===direction && momentumAgree && momentum1===direction && triggerConfirmed;
+  const prepared=dataReady && contextAligned && d1===direction && !triggerConfirmed;
+  const state=!monitoring?"NEAKTIVNÍ · zapni sledování":!dataReady?"WAIT · kontrola dat":contextConflict?"WAIT · rozpor analýz":ready?"POTVRZENÝ ANALYTICKÝ SETUP · testovací":prepared?"PŘÍPRAVA "+direction:"WAIT · bez kvalitního setupu";
+  const stateClass=ready?"good":"warning";
   $("decisionState").textContent=state;
   $("decisionState").className=stateClass;
   $("decisionScore").textContent=score+" / 100";
-  $("decisionDirection").textContent="Celkový směr: "+(direction==="CALL"?"nahoru (CALL kontext)":direction==="PUT"?"dolů (PUT kontext)":"neutrální / neurčený");
+  $("decisionDirection").textContent="Hlavní směr: "+(direction==="CALL"?"nahoru (CALL kontext)":direction==="PUT"?"dolů (PUT kontext)":contextConflict?"neurčený · rozpor EMA / Price Action":"neutrální / nepotvrzený");
   $("decisionDirection").className="decision-item "+(direction==="CALL"?"good":direction==="PUT"?"bad":"warning");
-  $("decisionContext").textContent="15m: "+t15.text+" · 5m: "+t5.text+" · 1m: "+t1.text;
+  $("decisionContext").textContent="EMA: 15m "+t15.text+" · 5m "+t5.text+" · 1m "+t1.text+" | Struktura: 15m "+(pa15?pa15.structure:"nedostatek dat")+" · 5m "+(pa5?pa5.structure:"nedostatek dat");
   $("decisionTrigger").textContent="1m spouštěč: "+(pa1?pa1.breakout:"nedostatek dat")+" · svíčka: "+(pattern1||"—");
-  $("decisionBlockers").textContent=blockers.length?"Co ještě chybí: "+blockers.slice(0,3).join(" "):"Hlavní podmínky splněny. Přesto jde pouze o testovací analytický výsledek.";
+  $("decisionBlockers").textContent=blockers.length?"Co ještě chybí: "+blockers.slice(0,4).join(" "):"Hlavní analytické podmínky jsou splněny. Výsledek je pouze testovací.";
   $("decisionBlockers").className="decision-item "+(blockers.length?"warning":"good");
   const details=[
     "Kvalita dat: "+(dataReady?"prošla":"neprošla")+" · poslední dokončená 1m svíčka před "+(Number.isFinite(age)?Math.max(0,Math.round(age))+" s":"—")+" · mezery v posledních 10: "+(noGaps?"ne":"ano"),
-    "Struktura: 15m "+(pa15?pa15.structure:"nedostatek dat")+" · 5m "+(pa5?pa5.structure:"nedostatek dat"),
+    "Hlavní kontext: "+(contextAligned?(direction+" · 15m a 5m EMA i Price Action souhlasí"):contextConflict?"rozpor EMA / Price Action nebo mezi rámci":"nepotvrzený · chybí úplná shoda 15m a 5m"),
     "EMA trend: 15m "+t15.text+" · 5m "+t5.text+" · 1m "+t1.text,
+    "Struktura Price Action: 15m "+(pa15?pa15.structure:"nedostatek dat")+" · 5m "+(pa5?pa5.structure:"nedostatek dat")+" · 1m "+(pa1?pa1.structure:"nedostatek dat"),
     "Momentum (RSI + MACD jako jeden celek): 1m "+momentum1+" · 5m "+momentum5,
     "Výplata: "+payout+" % · aktivní: "+(payoutActive?"ano":"ne")+" · požadované minimum: "+minPayout+" %",
     "Volatilita: "+(volatilityReady?"BB šířka "+volatility.widthPercent.toFixed(3)+" % · ATR "+formatPrice(atr):"nedostatek dat"),
-    "Skóre vyjadřuje pouze shodu dostupných analýz, nikoli pravděpodobnost zisku. Možný falešný průraz se nepovažuje za potvrzený průraz."
+    "Skóre vyjadřuje pouze shodu dostupných analýz, nikoli pravděpodobnost zisku. Možný falešný průraz není potvrzený průraz."
   ];
   $("decisionDetails").innerHTML=details.map(x=>"<div class='decision-item'>"+safeText(x)+"</div>").join("");
 }
