@@ -104,6 +104,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="row"><span>Historie 5 minut</span><strong id="module5m">Čekám</strong></div>
   <div class="row"><span>Historie 15 minut</span><strong id="module15m">Čekám</strong></div>
   <div class="row"><span>Bollinger Bands / ATR</span><strong id="moduleVolatility">Čekám</strong></div>
+  <div class="row"><span>Price Action</span><strong id="modulePriceAction">Čekám</strong></div>
 </section>
 
 <section class="card">
@@ -178,6 +179,27 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </section>
 
 <section class="card">
+  <h2>Price Action · Svíčky a struktura trhu</h2>
+  <p>Automatické rozpoznávání vybraných svíčkových formací, swingových úrovní a průrazů. Analýza používá pouze dokončené svíčky. Nálezy jsou orientační a samy nevytvářejí obchodní signál.</p>
+  <h3>Časový rámec 1 minuta</h3>
+  <div class="row"><span>Svíčková formace</span><strong id="paPattern1">Čekám</strong></div>
+  <div class="row"><span>Struktura trhu</span><strong id="paStructure1">Čekám</strong></div>
+  <div class="row"><span>Support / rezistence</span><strong id="paLevels1">Čekám</strong></div>
+  <div class="row"><span>Průraz / falešný průraz</span><strong id="paBreakout1">Čekám</strong></div>
+  <h3>Časový rámec 5 minut</h3>
+  <div class="row"><span>Svíčková formace</span><strong id="paPattern5">Čekám</strong></div>
+  <div class="row"><span>Struktura trhu</span><strong id="paStructure5">Čekám</strong></div>
+  <div class="row"><span>Support / rezistence</span><strong id="paLevels5">Čekám</strong></div>
+  <div class="row"><span>Průraz / falešný průraz</span><strong id="paBreakout5">Čekám</strong></div>
+  <h3>Časový rámec 15 minut</h3>
+  <div class="row"><span>Svíčková formace</span><strong id="paPattern15">Čekám</strong></div>
+  <div class="row"><span>Struktura trhu</span><strong id="paStructure15">Čekám</strong></div>
+  <div class="row"><span>Support / rezistence</span><strong id="paLevels15">Čekám</strong></div>
+  <div class="row"><span>Průraz / falešný průraz</span><strong id="paBreakout15">Čekám</strong></div>
+  <p id="priceActionInfo" style="margin-top:14px">Čekám na dostatek dokončených svíček.</p>
+</section>
+
+<section class="card">
   <h2>Posledních 10 svíček · 1 minuta</h2>
   <div class="tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="latestCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div>
   <details><summary>Historie 1minutových svíček · až 250</summary><p id="historyInfo">Historie se načítá...</p><div class="history-scroll tablewrap"><table><thead><tr><th>Čas</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Stav</th></tr></thead><tbody id="historyCandles"><tr><td colspan="6">Čekám na data...</td></tr></tbody></table></div></details>
@@ -191,7 +213,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </section>
 
 <section class="card"><h2>Historie signálů</h2><div id="signalHistory" class="small">Zatím nebyl vytvořen žádný signál.</div></section>
-<footer>Trading AI · EMA + RSI + MACD + Bollinger Bands + ATR · Bez automatického obchodování</footer>
+<footer>Trading AI · EMA + RSI + MACD + Bollinger Bands + ATR + Price Action · Bez automatického obchodování</footer>
 </main>
 
 <script>
@@ -451,6 +473,76 @@ function updateVolatilityAnalysis() {
   $("moduleVolatility").textContent = ready+" / 3 rámce připravené";
   $("moduleVolatility").className = ready === 3 ? "good" : "warning";
 }
+function detectCandlePattern(list) {
+  const c = (list || []).filter(x => x.complete === true);
+  if (c.length < 2) return "Nedostatek dat";
+  const a = c[c.length-2], b = c[c.length-1];
+  const o=Number(b.open), h=Number(b.high), l=Number(b.low), cl=Number(b.close);
+  const po=Number(a.open), pc=Number(a.close);
+  const range=Math.max(h-l,1e-12), body=Math.abs(cl-o);
+  const upper=h-Math.max(o,cl), lower=Math.min(o,cl)-l;
+  const bullish=cl>o, prevBull=pc>po;
+  if (bullish && !prevBull && o<=pc && cl>=po) return "Bullish Engulfing";
+  if (!bullish && prevBull && o>=pc && cl<=po) return "Bearish Engulfing";
+  if (body/range<=0.30 && lower>=body*2.2 && upper<=range*0.25) return "Hammer / spodní odmítnutí";
+  if (body/range<=0.30 && upper>=body*2.2 && lower<=range*0.25) return "Shooting Star / horní odmítnutí";
+  if (body/range<=0.12) return "Doji · nerozhodnost";
+  if (lower>=body*2 && upper>=body*2) return "Pin Bar · dlouhé stíny";
+  return "Bez jasné formace";
+}
+function findSwingPoints(candles) {
+  const highs=[], lows=[];
+  for (let i=2;i<candles.length-2;i++) {
+    const x=candles[i], hi=Number(x.high), lo=Number(x.low);
+    if ([candles[i-2],candles[i-1],candles[i+1],candles[i+2]].every(y=>hi>=Number(y.high))) highs.push({index:i,value:hi});
+    if ([candles[i-2],candles[i-1],candles[i+1],candles[i+2]].every(y=>lo<=Number(y.low))) lows.push({index:i,value:lo});
+  }
+  return {highs,lows};
+}
+function analyzePriceAction(list) {
+  const c=(list||[]).filter(x=>x.complete===true);
+  if (c.length<30) return null;
+  const last=c[c.length-1], close=Number(last.close), high=Number(last.high), low=Number(last.low);
+  const prior=c.slice(-21,-1);
+  if (prior.length<20) return null;
+  const resistance=Math.max(...prior.map(x=>Number(x.high)));
+  const support=Math.min(...prior.map(x=>Number(x.low)));
+  let breakout="Bez potvrzeného průrazu", breakoutClass="";
+  if (close>resistance) { breakout="Potvrzený průraz rezistence"; breakoutClass="good"; }
+  else if (close<support) { breakout="Potvrzený průraz supportu"; breakoutClass="bad"; }
+  else if (high>resistance && close<=resistance) { breakout="Možný falešný průraz nahoru"; breakoutClass="warning"; }
+  else if (low<support && close>=support) { breakout="Možný falešný průraz dolů"; breakoutClass="warning"; }
+  const swings=findSwingPoints(c.slice(-80));
+  let structure="Neutrální / bez jasné struktury";
+  if (swings.highs.length>=2 && swings.lows.length>=2) {
+    const h1=swings.highs[swings.highs.length-2].value, h2=swings.highs[swings.highs.length-1].value;
+    const l1=swings.lows[swings.lows.length-2].value, l2=swings.lows[swings.lows.length-1].value;
+    if (h2>h1 && l2>l1) structure="Rostoucí struktura · vyšší maxima i minima";
+    else if (h2<h1 && l2<l1) structure="Klesající struktura · nižší maxima i minima";
+    else if (Math.abs(h2-h1)/Math.max(Math.abs(h1),1e-9)<0.0015) structure="Možný dvojitý vrchol";
+    else if (Math.abs(l2-l1)/Math.max(Math.abs(l1),1e-9)<0.0015) structure="Možné dvojité dno";
+  }
+  return {pattern:detectCandlePattern(c),structure,levels:"S: "+formatPrice(support)+" · R: "+formatPrice(resistance),breakout,breakoutClass};
+}
+function updatePriceActionAnalysis() {
+  const frames=[{s:"1",list:candles1},{s:"5",list:candles5},{s:"15",list:candles15}];
+  let ready=0;
+  for (const f of frames) {
+    const a=analyzePriceAction(f.list);
+    for (const key of ["Pattern","Structure","Levels","Breakout"]) {
+      const el=$("pa"+key+f.s);
+      if (!a) {el.textContent="Nedostatek dat";el.className="warning";}
+      else {el.textContent=a[key.toLowerCase()];el.className=key==="Breakout"?a.breakoutClass:"";}
+    }
+    if (a) ready++;
+  }
+  $("modulePriceAction").textContent=ready+" / 3 rámce připravené";
+  $("modulePriceAction").className=ready===3?"good":"warning";
+  $("priceActionInfo").textContent=ready===3
+    ? "Price Action je vyhodnocená pro 1m, 5m a 15m. Úrovně vycházejí z posledních 20 dokončených svíček; formace a swingy jsou orientační a mohou se měnit s novými daty."
+    : "Některý časový rámec zatím nemá alespoň 30 dokončených svíček.";
+}
+
 function updateTechnicalAnalysis() {
   const complete1 = candles1.filter(c => c.complete === true);
   showEMA("ema9",calculateEMA(complete1,9));
@@ -469,6 +561,7 @@ function updateTechnicalAnalysis() {
     : "Pro EMA 200 potřebujeme alespoň 200 dokončených minutových svíček.";
   updateMomentumAnalysis();
   updateVolatilityAnalysis();
+  updatePriceActionAnalysis();
 }
 function renderTable(target,list,limit) {
   const rows = [...list].reverse().slice(0,limit);
