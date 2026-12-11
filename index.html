@@ -39,6 +39,15 @@ th{color:var(--muted);font-weight:normal}
 details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#0d1727}
 summary{cursor:pointer;font-weight:bold}
 .history-scroll{max-height:340px;overflow-y:auto;margin-top:12px}
+.analysis-panel{margin:0;border:0;border-radius:0;padding:0;background:transparent}
+.analysis-panel>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:2px 0;font-size:15px}
+.analysis-panel>summary::-webkit-details-marker{display:none}
+.analysis-panel>summary:after{content:"＋";color:var(--blue);font-size:18px}
+.analysis-panel[open]>summary:after{content:"−"}
+.analysis-scroll{max-height:330px;overflow-y:auto;overscroll-behavior:contain;padding:4px 3px 4px 0;margin-top:10px}
+.decision-score{font-size:28px;font-weight:bold;margin:8px 0}
+.decision-item{padding:9px 10px;margin:7px 0;border-radius:8px;background:#0d1727;border-left:3px solid var(--line)}
+.decision-item.good{border-left-color:var(--green)}.decision-item.bad{border-left-color:var(--red)}.decision-item.warning{border-left-color:var(--yellow)}
 .pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#26364d;color:var(--blue);font-size:11px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
 .step{padding:10px 4px;text-align:center;border-radius:8px;background:#0d1727;color:var(--muted);font-size:12px}
@@ -95,8 +104,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <button class="secondary" id="cancelBtn">Zrušit sledování</button>
 </section>
 
+<section class="card" id="decisionCard">
+  <h2>Rozhodovací modul · Multi-timeframe</h2>
+  <div id="decisionState" class="warning"><strong>WAIT · Čekám na data</strong></div>
+  <div class="decision-score" id="decisionScore">— / 100</div>
+  <div class="small">Skóre shody analýz · není to pravděpodobnost výhry.</div>
+  <div class="decision-item" id="decisionDirection">Celkový směr: zatím nelze určit.</div>
+  <div class="decision-item" id="decisionContext">Časové rámce: čekám na data.</div>
+  <div class="decision-item" id="decisionTrigger">Spouštěč: zatím bez potvrzeného průrazu nebo odmítnutí úrovně.</div>
+  <div class="decision-item" id="decisionBlockers">Kontrola dat a podmínek se připravuje.</div>
+  <details><summary>Podrobný rozpis rozhodnutí</summary><div class="analysis-scroll" id="decisionDetails"><p>Čekám na dostatek dokončených svíček.</p></div></details>
+  <p class="small">Modul pouze vyhodnocuje shodu analytických podmínek. Nezadává obchody a zatím není statisticky ověřený.</p>
+</section>
+
 <section class="card">
   <h2>Průběh analýzy</h2>
+  <details class="analysis-panel"><summary>Zobrazit kontrolu dat</summary><div class="analysis-scroll">
   <div class="row"><span>Datové připojení</span><strong id="moduleConnection">Čekám</strong></div>
   <div class="row"><span>Kontrola výplaty</span><strong id="modulePayout">Čekám</strong></div>
   <div class="row"><span>Kontrola svíček 1m</span><strong id="moduleCandles">Čekám</strong></div>
@@ -105,10 +128,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="row"><span>Historie 15 minut</span><strong id="module15m">Čekám</strong></div>
   <div class="row"><span>Bollinger Bands / ATR</span><strong id="moduleVolatility">Čekám</strong></div>
   <div class="row"><span>Price Action</span><strong id="modulePriceAction">Čekám</strong></div>
+
+  </div></details>
 </section>
 
 <section class="card">
   <h2>Technická analýza · EMA</h2>
+  <details class="analysis-panel"><summary>Zobrazit EMA a trend</summary><div class="analysis-scroll">
   <p>Exponenciální klouzavé průměry. Výpočty používají pouze dokončené svíčky.</p>
   <h3>Časový rámec 1 minuta</h3>
   <div class="row"><span>EMA 9</span><strong id="ema9">Čekám</strong></div>
@@ -125,10 +151,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="row"><span>EMA 50</span><strong id="ema15_50">Čekám</strong></div>
   <div class="row"><span>Trend 15m</span><strong id="trend15">Čekám</strong></div>
   <p id="emaInfo" style="margin-top:14px">Čekám na dostatek dat pro výpočet.</p>
+
+  </div></details>
 </section>
 
 <section class="card">
   <h2>RSI a MACD · Momentum</h2>
+  <details class="analysis-panel"><summary>Zobrazit RSI a MACD</summary><div class="analysis-scroll">
   <p>RSI 14 měří sílu pohybu. MACD 12/26/9 porovnává klouzavé průměry. Výpočty používají pouze dokončené svíčky.</p>
   <h3>Časový rámec 1 minuta</h3>
   <div class="row"><span>RSI 14</span><strong id="rsi1">Čekám</strong></div>
@@ -146,10 +175,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="row"><span>Signální linie</span><strong id="macdSignal15">Čekám</strong></div>
   <div class="row"><span>Momentum</span><strong id="momentum15">Čekám</strong></div>
   <p id="momentumInfo" style="margin-top:14px">Čekám na dostatek dat pro výpočet.</p>
+
+  </div></details>
 </section>
 
 <section class="card">
   <h2>Volatilita · Bollinger Bands + ATR</h2>
+  <details class="analysis-panel"><summary>Zobrazit Bollinger Bands a ATR</summary><div class="analysis-scroll">
   <p>Bollinger Bands (20, 2) ukazují polohu ceny vůči statistickému pásmu. ATR (14) měří průměrný skutečný rozsah pohybu. Výpočty používají pouze dokončené svíčky a samy o sobě nevytvářejí obchodní signál.</p>
   <h3>Časový rámec 1 minuta</h3>
   <div class="row"><span>Horní pásmo</span><strong id="bbUpper1">Čekám</strong></div>
@@ -176,10 +208,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="row"><span>ATR 14</span><strong id="atr15">Čekám</strong></div>
   <div class="row"><span>ATR vůči ceně</span><strong id="atrPercent15">Čekám</strong></div>
   <p id="volatilityInfo" style="margin-top:14px">Čekám na dostatek dokončených svíček.</p>
+
+  </div></details>
 </section>
 
 <section class="card">
   <h2>Price Action · Svíčky a struktura trhu</h2>
+  <details class="analysis-panel"><summary>Zobrazit Price Action</summary><div class="analysis-scroll">
   <p>Automatické rozpoznávání vybraných svíčkových formací, swingových úrovní a průrazů. Analýza používá pouze dokončené svíčky. Nálezy jsou orientační a samy nevytvářejí obchodní signál.</p>
   <h3>Časový rámec 1 minuta</h3>
   <div class="row"><span>Svíčková formace</span><strong id="paPattern1">Čekám</strong></div>
@@ -197,6 +232,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="row"><span>Support / rezistence</span><strong id="paLevels15">Čekám</strong></div>
   <div class="row"><span>Průraz / falešný průraz</span><strong id="paBreakout15">Čekám</strong></div>
   <p id="priceActionInfo" style="margin-top:14px">Čekám na dostatek dokončených svíček.</p>
+
+  </div></details>
 </section>
 
 <section class="card">
@@ -213,7 +250,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </section>
 
 <section class="card"><h2>Historie signálů</h2><div id="signalHistory" class="small">Zatím nebyl vytvořen žádný signál.</div></section>
-<footer>Trading AI · EMA + RSI + MACD + Bollinger Bands + ATR + Price Action · Bez automatického obchodování</footer>
+<footer>Trading AI · EMA + RSI + MACD + Bollinger Bands + ATR + Price Action + Multi-timeframe · Bez automatického obchodování</footer>
 </main>
 
 <script>
@@ -543,6 +580,96 @@ function updatePriceActionAnalysis() {
     : "Některý časový rámec zatím nemá alespoň 30 dokončených svíček.";
 }
 
+function directionFromText(text) {
+  const value=String(text||"").toLowerCase();
+  if (value.includes("rostouc")) return "CALL";
+  if (value.includes("klesaj")) return "PUT";
+  return "NEUTRAL";
+}
+function momentumDirection(list) {
+  const rsi=calculateRSI(list,14), macd=calculateMACD(list);
+  if (rsi===null || !macd) return "NEUTRAL";
+  if (rsi>52 && macd.histogram>0 && macd.macd>0) return "CALL";
+  if (rsi<48 && macd.histogram<0 && macd.macd<0) return "PUT";
+  return "NEUTRAL";
+}
+function updateDecisionModule() {
+  const completed1=candles1.filter(c=>c.complete===true);
+  const completed5=candles5.filter(c=>c.complete===true);
+  const completed15=candles15.filter(c=>c.complete===true);
+  const payout=Number(window.currentPayout||0), minPayout=Number($("minPayout").value||0);
+  const payoutActive=window.currentPayoutActive===true;
+  const latest=completed1[completed1.length-1];
+  const age=latest ? Date.now()/1000-Number(latest.time) : Infinity;
+  const fresh=!!latest && age>=-30 && age<180;
+  const recent=completed1.slice(-10), gaps=checkGaps(recent,60);
+  const noGaps=recent.length===10 && gaps.gaps===0;
+  const dataReady=fresh && noGaps && completed1.length>=50 && completed5.length>=30 && completed15.length>=30 && payoutActive && payout>=minPayout;
+  const t15=trendAnalysis(completed15), t5=trendAnalysis(completed5), t1=trendAnalysis(completed1);
+  const d15=directionFromText(t15.text), d5=directionFromText(t5.text), d1=directionFromText(t1.text);
+  const pa1=analyzePriceAction(candles1), pa5=analyzePriceAction(candles5), pa15=analyzePriceAction(candles15);
+  const emaAgree=(d15!=="NEUTRAL" && d15===d5);
+  const momentum1=momentumDirection(candles1), momentum5=momentumDirection(candles5);
+  const momentumAgree=momentum1!=="NEUTRAL" && momentum1===momentum5;
+  let direction=emaAgree?d5:(d15!=="NEUTRAL"?d15:d5);
+  const structure15=pa15?directionFromText(pa15.structure):"NEUTRAL";
+  const structure5=pa5?directionFromText(pa5.structure):"NEUTRAL";
+  const structureAgree=structure15!=="NEUTRAL" && structure15===structure5;
+  if (structureAgree) direction=structure5;
+  const breakout1=pa1?pa1.breakout:"";
+  const triggerCall=breakout1==="Potvrzený průraz rezistence";
+  const triggerPut=breakout1==="Potvrzený průraz supportu";
+  const trigger=(direction==="CALL" && triggerCall)||(direction==="PUT" && triggerPut);
+  const triggerConfirmed=pa1 && ((direction==="CALL" && breakout1==="Potvrzený průraz rezistence") || (direction==="PUT" && breakout1==="Potvrzený průraz supportu"));
+  const pattern1=pa1?pa1.pattern:"";
+  const candleSupport=(direction==="CALL" && /Bullish|Hammer|spodní odmítnutí/i.test(pattern1)) || (direction==="PUT" && /Bearish|Shooting Star|horní odmítnutí/i.test(pattern1));
+  const volatility=calculateBollingerBands(candles1,20,2), atr=calculateATR(candles1,14);
+  const volatilityReady=!!volatility && atr!==null;
+  let score=0;
+  if (dataReady) score+=25;
+  if (d15!=="NEUTRAL" && d5===d15) score+=15;
+  if (structureAgree && direction===structure5) score+=15;
+  if (d1===direction && direction!=="NEUTRAL") score+=10;
+  if (momentumAgree && momentum1===direction) score+=10;
+  if (trigger) score+=15;
+  if (triggerConfirmed) score+=5;
+  if (candleSupport) score+=5;
+  if (volatilityReady) score+=5;
+  const blockers=[];
+  if (!fresh) blockers.push("Minutová data nejsou dostatečně aktuální.");
+  if (!noGaps) blockers.push("V posledních 10 dokončených minutových svíčkách jsou mezery nebo chybí historie.");
+  if (completed1.length<50 || completed5.length<30 || completed15.length<30) blockers.push("Nedostatek historie pro všechny časové rámce.");
+  if (!payoutActive) blockers.push("Instrument nebo výplata nejsou právě aktivní.");
+  if (payout<minPayout) blockers.push("Výplata je pod nastaveným minimem.");
+  if (!emaAgree) blockers.push("Trend 15m a 5m není ve shodě.");
+  if (!structureAgree) blockers.push("Struktura trhu 15m a 5m nepotvrzuje stejný směr.");
+  if (!trigger) blockers.push("Na 1m zatím není spouštěč odpovídající hlavnímu směru.");
+  if (!momentumAgree) blockers.push("Momentum 1m a 5m není ve shodě.");
+  const ready= dataReady && emaAgree && structureAgree && triggerConfirmed && direction!=="NEUTRAL";
+  const prepared= dataReady && direction!=="NEUTRAL" && emaAgree && structureAgree && trigger;
+  const state=!monitoring?"NEAKTIVNÍ · zapni sledování":!dataReady?"WAIT · kontrola dat":ready?"POTVRZENÝ ANALYTICKÝ SETUP · testovací":prepared?"PŘÍPRAVA "+direction:"WAIT · bez kvalitního setupu";
+  const stateClass=ready?"good":prepared?"warning":"warning";
+  $("decisionState").textContent=state;
+  $("decisionState").className=stateClass;
+  $("decisionScore").textContent=score+" / 100";
+  $("decisionDirection").textContent="Celkový směr: "+(direction==="CALL"?"nahoru (CALL kontext)":direction==="PUT"?"dolů (PUT kontext)":"neutrální / neurčený");
+  $("decisionDirection").className="decision-item "+(direction==="CALL"?"good":direction==="PUT"?"bad":"warning");
+  $("decisionContext").textContent="15m: "+t15.text+" · 5m: "+t5.text+" · 1m: "+t1.text;
+  $("decisionTrigger").textContent="1m spouštěč: "+(pa1?pa1.breakout:"nedostatek dat")+" · svíčka: "+(pattern1||"—");
+  $("decisionBlockers").textContent=blockers.length?"Co ještě chybí: "+blockers.slice(0,3).join(" "):"Hlavní podmínky splněny. Přesto jde pouze o testovací analytický výsledek.";
+  $("decisionBlockers").className="decision-item "+(blockers.length?"warning":"good");
+  const details=[
+    "Kvalita dat: "+(dataReady?"prošla":"neprošla")+" · poslední dokončená 1m svíčka před "+(Number.isFinite(age)?Math.max(0,Math.round(age))+" s":"—")+" · mezery v posledních 10: "+(noGaps?"ne":"ano"),
+    "Struktura: 15m "+(pa15?pa15.structure:"nedostatek dat")+" · 5m "+(pa5?pa5.structure:"nedostatek dat"),
+    "EMA trend: 15m "+t15.text+" · 5m "+t5.text+" · 1m "+t1.text,
+    "Momentum (RSI + MACD jako jeden celek): 1m "+momentum1+" · 5m "+momentum5,
+    "Výplata: "+payout+" % · aktivní: "+(payoutActive?"ano":"ne")+" · požadované minimum: "+minPayout+" %",
+    "Volatilita: "+(volatilityReady?"BB šířka "+volatility.widthPercent.toFixed(3)+" % · ATR "+formatPrice(atr):"nedostatek dat"),
+    "Skóre vyjadřuje pouze shodu dostupných analýz, nikoli pravděpodobnost zisku. Možný falešný průraz se nepovažuje za potvrzený průraz."
+  ];
+  $("decisionDetails").innerHTML=details.map(x=>"<div class='decision-item'>"+safeText(x)+"</div>").join("");
+}
+
 function updateTechnicalAnalysis() {
   const complete1 = candles1.filter(c => c.complete === true);
   showEMA("ema9",calculateEMA(complete1,9));
@@ -562,6 +689,7 @@ function updateTechnicalAnalysis() {
   updateMomentumAnalysis();
   updateVolatilityAnalysis();
   updatePriceActionAnalysis();
+  updateDecisionModule();
 }
 function renderTable(target,list,limit) {
   const rows = [...list].reverse().slice(0,limit);
@@ -599,6 +727,7 @@ function updateSignalState() {
     $("signalStatus").innerHTML = "<strong>WAIT · Data připravena</strong>";
     $("signalText").textContent = "Data splňují základní kontroly. EMA, RSI a MACD se počítají, obchodní strategie zatím není aktivní.";
   }
+  updateDecisionModule();
 }
 async function loadCandles(tf,limit) {
   const url = "/api/candles?symbol=" + encodeURIComponent(selectedSymbol) + "&tf=" + tf + "&limit=" + limit;
@@ -613,6 +742,7 @@ async function loadAll(forceHigher=false) {
     const payout = data.payout || {};
     window.currentPayout = Number(payout.value || 0);
     $("price").textContent = candles1.length ? formatPrice(candles1[candles1.length-1].close) : "—";
+    window.currentPayoutActive = payout.active === true;
     $("payout").textContent = window.currentPayout + " %";
     $("activity").textContent = payout.active ? "Aktivní" : "Neaktivní";
     $("activity").className = payout.active ? "good" : "bad";
@@ -650,6 +780,7 @@ async function loadAll(forceHigher=false) {
     $("connection").textContent = "Chyba dat: " + error.message;
     $("connection").className = "danger";
     $("signalWarning").textContent = "Analýza pozastavena. Nepodařilo se načíst aktuální data.";
+    updateDecisionModule();
   } finally { busy = false; }
 }
 function addLog(message) {
