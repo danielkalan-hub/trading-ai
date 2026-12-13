@@ -78,6 +78,9 @@ const $=id=>document.getElementById(id);
 const TF={1:60,5:300,15:900};
 let symbols=[],selectedSymbol="",candles1=[],candles5=[],candles15=[];
 let monitoring=false,busy=false,reloadRequested=false,last5Load=0,last15Load=0,signalLog=[];
+/* Historické complete:false přijímáme jen po dvou shodných načteních. */
+const candleSnapshots=new Map(),verifiedFalseCandles=new Set();
+const SNAPSHOT_MIN_AGE_MS=20000;
 let currentPayout=0,currentPayoutActive=false,connectionOK=false,requestSymbol="";
 
 function safeText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -91,16 +94,33 @@ function normalizeCandles(list){
   const time=Number(c.time),open=Number(c.open),high=Number(c.high),low=Number(c.low),close=Number(c.close);
   if(!Number.isFinite(time)||![open,high,low,close].every(Number.isFinite))continue;
   if(high<Math.max(open,close,low)||low>Math.min(open,close,high)||high<low)continue;
-  byTime.set(time,{time,open,high,low,close,complete:c.complete===true});
+  byTime.set(time,{time,open,high,low,close,complete:c.complete===true,forming:c.forming===true});
  }
  return [...byTime.values()].sort((a,b)=>a.time-b.time);
 }
-/* Všechny výpočty pracují jen s posledním souvislým úsekem dokončených svíček.
-   Neúplná svíčka i chybějící timestamp ukončí úsek; mezera se nikdy nepřeskočí. */
+function candleSignature(c){return [c.open,c.high,c.low,c.close].map(v=>Number(v).toPrecision(12)).join("|");}
+function registerCandleSnapshot(list,interval,symbol){
+ const now=Date.now(),nowSec=now/1000;
+ for(const c of normalizeCandles(list)){
+  if(c.complete||c.forming||nowSec-(c.time+interval)<interval*2)continue;
+  const key=symbol+"|"+interval+"|"+c.time,sig=candleSignature(c),old=candleSnapshots.get(key);
+  if(old&&old.signature===sig&&now-old.seenAt>=SNAPSHOT_MIN_AGE_MS){verifiedFalseCandles.add(key);}
+  else if(!old||old.signature!==sig){candleSnapshots.set(key,{signature:sig,seenAt:now});verifiedFalseCandles.delete(key);}
+ }
+}
+function candleIsUsable(c,interval){
+ const age=Date.now()/1000-(c.time+interval);
+ if(c.forming||age< -30)return false;
+ if(c.complete)return true;
+ const key=selectedSymbol+"|"+interval+"|"+c.time;
+ return age>=interval*2&&verifiedFalseCandles.has(key);
+}
+/* Výpočty používají jen dokončené nebo opakovaně ověřené historické svíčky.
+   Neověřená svíčka i chybějící timestamp ukončí souvislý úsek. */
 function contiguousCandles(list,interval){
  const sorted=normalizeCandles(list),segments=[];let current=[],previous=null;
  for(const c of sorted){
-  if(!c.complete){if(current.length)segments.push(current);current=[];previous=null;continue;}
+  if(!candleIsUsable(c,interval)){if(current.length)segments.push(current);current=[];previous=null;continue;}
   if(previous!==null&&c.time-previous!==interval){if(current.length)segments.push(current);current=[];}
   current.push(c);previous=c.time;
  }
@@ -112,12 +132,12 @@ function getCompleteCloses(list,interval){return completeCandles(list,interval).
 function checkGaps(list,interval){
  const sorted=normalizeCandles(list);let gaps=0,missing=0;
  for(let i=1;i<sorted.length;i++){const diff=sorted[i].time-sorted[i-1].time;if(diff>interval){gaps++;missing+=Math.max(1,Math.round(diff/interval)-1);}}
- const completed=sorted.filter(c=>c.complete);
+ const completed=sorted.filter(c=>candleIsUsable(c,interval));
  return {gaps,missing,complete:completed.length,latest:completed.at(-1)||null};
 }
 function lastCandleAge(list,interval){const c=completeCandles(list,interval).at(-1);return c?Date.now()/1000-(c.time+interval):Infinity;}
 function frameFresh(list,interval,maxAge){const age=lastCandleAge(list,interval);return Number.isFinite(age)&&age>=-30&&age<maxAge;}
-function frameStats(list,interval){const seg=completeCandles(list,interval),all=normalizeCandles(list),g=checkGaps(all,interval);return {segment:seg.length,total:all.length,complete:all.filter(c=>c.complete).length,gaps:g.gaps,missing:g.missing};}
+function frameStats(list,interval){const seg=completeCandles(list,interval),all=normalizeCandles(list),g=checkGaps(all,interval);return {segment:seg.length,total:all.length,complete:all.filter(c=>candleIsUsable(c,interval)).length,gaps:g.gaps,missing:g.missing};}
 function calculateEMAValues(values,period){
  if(values.length<period)return[];let ema=values.slice(0,period).reduce((a,b)=>a+b,0)/period;const k=2/(period+1),out=Array(period-1).fill(null);out.push(ema);
  for(let i=period;i<values.length;i++){ema=(values[i]-ema)*k+ema;out.push(ema);}return out;
@@ -194,8 +214,8 @@ async function loadSymbols(){
  try{const d=await getJSON("/api/symbols");symbols=(d.symbols||[]).filter(s=>s.broker==="pocketoption"&&String(s.symbol||"").startsWith("po."));renderSymbols();setText("connection","Připojeno · Pocket Option OTC","status");if(!selectedSymbol&&symbols.length){selectedSymbol=symbols[0].symbol;$("symbol").value=selectedSymbol;await loadAll(true);}}
  catch(e){connectionOK=false;setText("connection","Chyba připojení: "+e.message,"danger");}
 }
-function renderTable(id,list,limit){
- const rows=[...list].reverse().slice(0,limit);$(id).innerHTML=rows.length?rows.map(c=>`<tr><td>${timeText(c.time)}</td><td>${formatPrice(c.open)}</td><td>${formatPrice(c.high)}</td><td>${formatPrice(c.low)}</td><td>${formatPrice(c.close)}</td><td class="${c.complete?"good":"warning"}">${c.complete?"Hotová":"Tvoří se"}</td></tr>`).join(""):'<tr><td colspan="6">Žádná data</td></tr>';
+function renderTable(id,list,limit,interval=60){
+ const rows=[...list].reverse().slice(0,limit);$(id).innerHTML=rows.length?rows.map(c=>{const usable=candleIsUsable(c,interval),label=c.forming?"Tvoří se":c.complete?"Hotová":usable?"Ověřená · zdroj false":"Neověřená";return `<tr><td>${timeText(c.time)}</td><td>${formatPrice(c.open)}</td><td>${formatPrice(c.high)}</td><td>${formatPrice(c.low)}</td><td>${formatPrice(c.close)}</td><td class="${usable?"good":"warning"}">${label}</td></tr>`;}).join(""):'<tr><td colspan="6">Žádná data</td></tr>';
 }
 function updateMomentum(){
  const frames=[["1",candles1,60],["5",candles5,300],["15",candles15,900]];let ready=0;
@@ -309,7 +329,7 @@ async function loadAll(forceHigher=false){
  busy=true;const symbolAtStart=selectedSymbol;requestSymbol=symbolAtStart;
  try{
   const d1=await loadCandles("1m",250,symbolAtStart);if(symbolAtStart!==selectedSymbol)return;
-  candles1=normalizeCandles(d1.candles);const p=d1.payout||{};
+  registerCandleSnapshot(d1.candles,60,symbolAtStart);candles1=normalizeCandles(d1.candles);const p=d1.payout||{};
   currentPayout=Number(p.value||0);currentPayoutActive=p.active===true;
   $("price").textContent=candles1.length?formatPrice(candles1.at(-1).close):"—";
   $("payout").textContent=currentPayout+" %";setText("activity",currentPayoutActive?"Aktivní":"Neaktivní",currentPayoutActive?"good":"bad");
@@ -320,11 +340,11 @@ async function loadAll(forceHigher=false){
   const st=frameStats(candles1,60);setText("historyInfo",candles1.length+" načtených · "+st.complete+" hotových · "+st.missing+" chybějících intervalů v historii · souvislá řada "+st.segment);
   const now=Date.now();
   if(forceHigher||now-last5Load>60000){
-   try{const d=await loadCandles("5m",100,symbolAtStart);if(symbolAtStart!==selectedSymbol)return;candles5=normalizeCandles(d.candles);renderTable("history5",candles5,100);const x=frameStats(candles5,300);setText("history5Info",x.total+" načtených · souvislá řada "+x.segment+" · mezery "+x.missing);last5Load=Date.now();}
+   try{const d=await loadCandles("5m",100,symbolAtStart);if(symbolAtStart!==selectedSymbol)return;registerCandleSnapshot(d.candles,300,symbolAtStart);candles5=normalizeCandles(d.candles);renderTable("history5",candles5,100,300);const x=frameStats(candles5,300);setText("history5Info",x.total+" načtených · souvislá řada "+x.segment+" · mezery "+x.missing+" · historické false se ověřují opakovaným načtením");last5Load=Date.now();}
    catch(e){candles5=[];setText("history5Info","Načtení 5m dat selhalo: "+e.message);$("history5").innerHTML='<tr><td colspan="6">5m data nedostupná</td></tr>';last5Load=Date.now();}
   }
   if(forceHigher||now-last15Load>60000){
-   try{const d=await loadCandles("15m",100,symbolAtStart);if(symbolAtStart!==selectedSymbol)return;candles15=normalizeCandles(d.candles);renderTable("history15",candles15,100);const x=frameStats(candles15,900);setText("history15Info",x.total+" načtených · souvislá řada "+x.segment+" · mezery "+x.missing);last15Load=Date.now();}
+   try{const d=await loadCandles("15m",100,symbolAtStart);if(symbolAtStart!==selectedSymbol)return;registerCandleSnapshot(d.candles,900,symbolAtStart);candles15=normalizeCandles(d.candles);renderTable("history15",candles15,100,900);const x=frameStats(candles15,900);setText("history15Info",x.total+" načtených · souvislá řada "+x.segment+" · mezery "+x.missing+" · historické false se ověřují opakovaným načtením");last15Load=Date.now();}
    catch(e){candles15=[];setText("history15Info","Načtení 15m dat selhalo: "+e.message);$("history15").innerHTML='<tr><td colspan="6">15m data nedostupná</td></tr>';last15Load=Date.now();}
   }
   updateTechnical();updateSignalState();
@@ -345,7 +365,7 @@ function buildDynamicRows(){
 }
 $("search").addEventListener("input",renderSymbols);
 $("symbol").addEventListener("change",async()=>{
- const next=$("symbol").value;if(!next||next===selectedSymbol)return;selectedSymbol=next;
+ const next=$("symbol").value;if(!next||next===selectedSymbol)return;candleSnapshots.clear();verifiedFalseCandles.clear();selectedSymbol=next;
  candles1=[];resetHigher("Načítám data pro nový instrument.");monitoring=false;connectionOK=false;
  addLog("Změněn instrument na "+selectedSymbol);updateTechnical();updateSignalState();await loadAll(true);
 });
